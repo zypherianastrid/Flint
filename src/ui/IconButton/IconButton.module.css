@@ -1,0 +1,42 @@
+.iconButton {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tx-sec);
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition:
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.iconButton:hover:not([aria-disabled='true']) {
+  background: var(--hv);
+  color: var(--tx-strong);
+}
+
+.sm {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+}
+
+.active {
+  background: var(--hv-soft);
+  color: var(--hv-text);
+}
+
+.danger:hover:not([aria-disabled='true']) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

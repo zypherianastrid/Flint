@@ -1,0 +1,3 @@
+Emoji: 🚀 🎉 👨‍👩‍👧‍👦
+CJK: 日本語テスト 中文
+Combining: é

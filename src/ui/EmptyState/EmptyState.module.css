@@ -1,0 +1,46 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4);
+  border-radius: var(--r-lg);
+  color: var(--mu);
+}
+
+.compact {
+  padding: var(--sp-4) var(--sp-3);
+  gap: var(--sp-1);
+}
+
+.iconWrap {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  color: var(--mu);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--sp-1);
+}
+
+.title {
+  color: var(--tx-strong);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.description {
+  color: var(--mu);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  max-width: 44ch;
+}
+
+.action {
+  margin-top: var(--sp-2);
+}

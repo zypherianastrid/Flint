@@ -1,0 +1,195 @@
+.root {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--tx);
+}
+
+.rail {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--pn);
+  border-right: 1px solid var(--bd);
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.railHeader {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--mu);
+  padding: 0 10px 8px;
+}
+
+.navItem {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  color: var(--mu);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard),
+    color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
+}
+
+.navItem:hover {
+  background: var(--line-active);
+  color: var(--tx);
+}
+
+.navItemActive {
+  background: var(--hv);
+  color: var(--tx-strong);
+  font-weight: 500;
+}
+
+.railFooter {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contentWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  padding: 28px 40px;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tx-strong);
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bd);
+  gap: 24px;
+}
+
+.settingRow:last-child {
+  border-bottom: none;
+}
+
+.settingLabel {
+  font-size: var(--text-base);
+  color: var(--tx);
+}
+
+.settingDesc {
+  font-size: 12px;
+  color: var(--mu);
+  margin-top: 2px;
+}
+
+.scrollArea {
+  flex: 1;
+}
+
+.versionTag {
+  color: var(--mu);
+  font-size: var(--text-md);
+}
+
+.permList {
+  display: flex;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+}
+
+.aboutBrand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* [OPTIMASI-#8] Let Keybindings filter SearchField expand smoothly instead of collapsing */
+.keybindingsToolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.keybindingsToolbar > :first-child {
+  flex: 1;
+  min-width: 180px;
+}
+
+.kbRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: var(--r-lg);
+  border-bottom: 1px solid var(--bd);
+  gap: 12px;
+}
+
+.kbRow:hover {
+  background: var(--line-active);
+}
+
+.kbMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kbId {
+  font-size: 11px;
+  color: var(--mu);
+  font-family: var(--font-mono);
+}
+
+.kbControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recorderBanner {
+  padding: 10px 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--ac);
+  background: var(--hv);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  outline: none;
+}

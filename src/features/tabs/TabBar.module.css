@@ -1,0 +1,19 @@
+.root {
+  display: flex;
+  align-items: center;
+  background: var(--pn);
+  border-bottom: 1px solid var(--bd);
+  min-width: 0;
+}
+
+.tabsWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2);
+}

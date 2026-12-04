@@ -1,0 +1,23 @@
+.statusBar {
+  height: 26px;
+  padding: 0 var(--sp-3);
+  background: var(--ac);
+  color: var(--ac-sbar-fg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-md);
+  font-weight: 500;
+  user-select: none;
+  flex-shrink: 0;
+  transition:
+    background-color calc(var(--dur-base) * var(--motion-scale)) var(--ease-standard),
+    color calc(var(--dur-base) * var(--motion-scale)) var(--ease-standard);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}

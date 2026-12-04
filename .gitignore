@@ -1,0 +1,24 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-installer/
+src-tauri/target/
+
+# QA temp & generated artifacts
+qa/.tmp_*/
+qa/screenshots/
+qa/baseline/
+qa/trace_*.zip
+qa/**/__pycache__/
+audit-*.png
+
+# Design archive / scratch
+NotepadPeak UI-project/
+NotepadPeak UI-project.zip
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

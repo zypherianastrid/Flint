@@ -1,0 +1,22 @@
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ac);
+}
+
+.svg {
+  animation: spin 750ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg {
+    animation-duration: 2400ms;
+  }
+}

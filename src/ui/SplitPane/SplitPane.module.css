@@ -1,0 +1,41 @@
+.group {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.handle {
+  position: relative;
+  background: var(--bd);
+  transition: background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+  outline: none;
+}
+
+.handleHorizontal {
+  width: 1px;
+  cursor: col-resize;
+}
+
+.handleHorizontal::after {
+  content: '';
+  position: absolute;
+  inset: 0 -3px;
+}
+
+.handleVertical {
+  height: 1px;
+  cursor: row-resize;
+}
+
+.handleVertical::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+
+.handle:hover,
+.handle[data-separator='active'],
+.handle[data-resize-handle-active] {
+  background: var(--ac);
+}

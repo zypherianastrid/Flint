@@ -1,0 +1,41 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.track {
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--bd);
+  padding: 2px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  transition: background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.on {
+  background: var(--ac);
+}
+
+.thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--thumb-fg);
+  box-shadow: var(--sh-thumb);
+}
+
+.label {
+  font-size: var(--text-base);
+  color: var(--tx);
+}

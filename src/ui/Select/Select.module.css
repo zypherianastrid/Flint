@@ -1,0 +1,103 @@
+.wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--tx-sec);
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-width: 160px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-lg);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  color: var(--tx);
+  font-size: var(--text-base);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition:
+    border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.trigger:hover:not([aria-disabled='true']) {
+  background: var(--hv);
+  border-color: var(--bd-strong);
+}
+
+.triggerText {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--mu);
+  flex-shrink: 0;
+}
+
+.checkIcon {
+  color: var(--ac);
+  flex-shrink: 0;
+}
+
+.floating {
+  z-index: var(--z-popover);
+}
+
+.menu {
+  z-index: var(--z-dropdown);
+  min-width: 160px;
+  max-height: 280px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) transparent;
+  padding: 6px;
+  border-radius: var(--r-2xl);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  box-shadow: var(--sh-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  color: var(--tx-sec);
+  font-size: var(--text-base);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard),
+    color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
+}
+
+.option:hover,
+.optionActive {
+  background: var(--hv);
+  color: var(--tx-strong);
+}

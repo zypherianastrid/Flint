@@ -1,0 +1,32 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--tx-sec);
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: var(--r-lg);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  transition: border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.box:focus-within {
+  border-color: var(--ac);
+}
+
+.inputWrap {
+  min-width: 44px;
+  text-align: center;
+}

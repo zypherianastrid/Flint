@@ -1,0 +1,35 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  user-select: none;
+  color: var(--tx);
+  font-size: var(--text-base);
+}
+
+.disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.box {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd-strong);
+  background: var(--rs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.checked {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: var(--ac-fg);
+}

@@ -1,0 +1,25 @@
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  border: 1px solid var(--bd);
+  box-sizing: border-box;
+  transition:
+    transform calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard),
+    box-shadow calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
+}
+
+.swatch:hover {
+  transform: scale(1.06);
+}
+
+.swatchActive {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ac);
+}

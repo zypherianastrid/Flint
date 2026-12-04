@@ -1,0 +1,76 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NotepadPeak",
+  "version": "0.1.0",
+  "identifier": "com.notepadpeak.editor",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "NotepadPeak",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 820,
+        "minHeight": 540,
+        "decorations": false,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "NotepadPeak",
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "icons/nsis-header.bmp",
+        "uninstallerHeaderImage": "icons/nsis-header.bmp",
+        "sidebarImage": "icons/nsis-sidebar.bmp"
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": ["txt", "log", "ini", "conf", "cfg", "env", "csv"],
+        "name": "Text & Configuration Document",
+        "role": "Editor"
+      },
+      {
+        "ext": ["md", "markdown", "mdx"],
+        "name": "Markdown Document",
+        "role": "Editor"
+      },
+      {
+        "ext": ["json", "jsonc", "json5", "yaml", "yml", "toml", "xml", "svg"],
+        "name": "Structured Data Document",
+        "role": "Editor"
+      },
+      {
+        "ext": ["html", "htm", "css", "scss", "sass", "less", "vue", "svelte", "astro", "php"],
+        "name": "Web Markup & Stylesheet",
+        "role": "Editor"
+      },
+      {
+        "ext": ["js", "jsx", "ts", "tsx", "py", "rs", "go", "java", "c", "cpp", "h", "hpp", "cs", "rb", "sh", "ps1", "sql", "kt", "swift", "dart"],
+        "name": "Source Code File",
+        "role": "Editor"
+      }
+    ]
+  }
+}

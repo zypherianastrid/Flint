@@ -1,0 +1,73 @@
+.menu {
+  min-width: 220px;
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) transparent;
+  padding: 6px;
+  border-radius: var(--r-2xl);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  box-shadow: var(--sh-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  outline: none;
+}
+
+.contentsTrigger {
+  display: contents;
+}
+
+.contextMenu {
+  z-index: var(--z-popover);
+}
+
+.item {
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--tx-sec);
+  font-size: var(--text-base);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard),
+    color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
+}
+
+.item:hover:not([aria-disabled='true']),
+.item:focus-visible:not([aria-disabled='true']),
+.item[data-highlighted],
+.itemActive {
+  background: var(--hv);
+  color: var(--tx-strong);
+}
+
+.itemDisabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.itemLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  text-align: left;
+  line-height: 1;
+}
+
+.shortcut {
+  color: var(--mu);
+  font-size: var(--text-md);
+  line-height: 1;
+  flex-shrink: 0;
+}

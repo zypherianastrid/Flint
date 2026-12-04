@@ -1,0 +1,4286 @@
+{
+  "dev": {
+    "mode": "dev",
+    "runtime": "mockIPC_fallback_ui_only",
+    "scenarios": {
+      "S01": "PASS",
+      "S02": "PASS",
+      "S03": "PASS",
+      "S04": "PASS",
+      "S05": "PASS",
+      "S06": "PASS",
+      "S07": "PASS",
+      "S08": "PASS",
+      "S09": "PASS",
+      "S10": "PASS",
+      "S11": "PASS",
+      "S12": "PASS",
+      "S13": "PASS",
+      "S14": "PASS",
+      "S15": "PASS",
+      "S16": "PASS",
+      "S17": "PASS"
+    },
+    "failed_scenarios": [],
+    "console_errors": [],
+    "console_warnings_count": 3,
+    "rust_panics": [],
+    "axe_serious_critical": [],
+    "dom_issues": [
+      {
+        "context": "S01_initial_dark",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close search.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "TypeScript",
+            "width": 74,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S02_unsaved_modal",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close search.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S04_welcome_view",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S08_find_widget",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Toggle replace",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Find query",
+            "width": 170,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Match case: Aa",
+            "width": 32,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Use regex: .*",
+            "width": 27,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Whole word: \\b",
+            "width": 29,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Extended escapes: \\n",
+            "width": 29,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Multiline: ML",
+            "width": 34,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Mark all: Mark",
+            "width": 45,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Previous match",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Next match",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close find widget",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Replace text",
+            "width": 170,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Preserve case: ab",
+            "width": 31,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Replace",
+            "width": 68,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Replace All",
+            "width": 86,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S10_search_panel",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Clear search results",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close search panel",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Find",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Replace",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Folder Path",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Include Globs",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Exclude Globs",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "checkbox",
+            "name": "Match case",
+            "width": 97,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Regex",
+            "width": 64,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Whole word",
+            "width": 100,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Multiline",
+            "width": 78,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Escapes",
+            "width": 78,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Preserve case",
+            "width": 114,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "TypeScript",
+            "width": 74,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S11_command_palette",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "TypeScript",
+            "width": 74,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Command query",
+            "width": 627,
+            "height": 20
+          }
+        ]
+      },
+      {
+        "context": "S12_settings_dark",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open settings.json",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Reset defaults",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Accent #7C9CFF",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #9AD69E",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #F3A07A",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #C4A7F5",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "slider",
+            "name": "Editor font size",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "role": "switch",
+            "name": "Reduce animations",
+            "width": 36,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "CRLF",
+            "width": 42,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S12_settings_light",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Light",
+            "width": 44,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open settings.json",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Reset defaults",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Accent #7C9CFF",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #9AD69E",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #F3A07A",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #C4A7F5",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "slider",
+            "name": "Editor font size",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "role": "switch",
+            "name": "Reduce animations",
+            "width": 36,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "CRLF",
+            "width": 42,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S14_terminal_open",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "# QA Workspace",
+            "width": 102,
+            "height": 16
+          },
+          {
+            "role": "button",
+            "name": "Preview MD",
+            "width": 78,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close terminal",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "CRLF",
+            "width": 42,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S15_markdown_preview",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close sample.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "# NotepadPeak Markdown Fixture",
+            "width": 195,
+            "height": 16
+          },
+          {
+            "role": "button",
+            "name": "Hide Preview",
+            "width": 84,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close preview",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "a",
+            "name": "Safe Link",
+            "width": 61,
+            "height": 17
+          },
+          {
+            "role": "a",
+            "name": "Click XSS",
+            "width": 64,
+            "height": 17
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S17_viewport_820x540",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 96,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close sample.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close binary.bin",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-10.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-11.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S17_viewport_1920x1080",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 268,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close sample.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close binary.bin",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-10.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-11.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      }
+    ],
+    "findings": [],
+    "timings": {
+      "startup_ms": 2843.6,
+      "input_type_ms": 884.2
+    },
+    "screenshots_count": 29
+  },
+  "release": {
+    "mode": "release",
+    "runtime": "mockIPC_fallback_ui_only",
+    "scenarios": {
+      "S01": "PASS",
+      "S02": "PASS",
+      "S03": "PASS",
+      "S04": "PASS",
+      "S05": "PASS",
+      "S06": "PASS",
+      "S07": "PASS",
+      "S08": "PASS",
+      "S09": "PASS",
+      "S10": "PASS",
+      "S11": "PASS",
+      "S12": "PASS",
+      "S13": "PASS",
+      "S14": "PASS",
+      "S15": "PASS",
+      "S16": "PASS",
+      "S17": "PASS"
+    },
+    "failed_scenarios": [],
+    "console_errors": [],
+    "console_warnings_count": 3,
+    "rust_panics": [],
+    "axe_serious_critical": [],
+    "dom_issues": [
+      {
+        "context": "S01_initial_dark",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close search.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "TypeScript",
+            "width": 74,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S02_unsaved_modal",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close search.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S04_welcome_view",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S08_find_widget",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Toggle replace",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Find query",
+            "width": 170,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Match case: Aa",
+            "width": 32,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Use regex: .*",
+            "width": 27,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Whole word: \\b",
+            "width": 29,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Extended escapes: \\n",
+            "width": 29,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Multiline: ML",
+            "width": 34,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Mark all: Mark",
+            "width": 45,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Previous match",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Next match",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close find widget",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Replace text",
+            "width": 170,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Preserve case: ab",
+            "width": 31,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Replace",
+            "width": 68,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Replace All",
+            "width": 86,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S10_search_panel",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Clear search results",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close search panel",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Find",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Replace",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Folder Path",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Include Globs",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "textbox",
+            "name": "Exclude Globs",
+            "width": 253,
+            "height": 20
+          },
+          {
+            "role": "checkbox",
+            "name": "Match case",
+            "width": 97,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Regex",
+            "width": 64,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Whole word",
+            "width": 100,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Multiline",
+            "width": 78,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Escapes",
+            "width": 78,
+            "height": 18
+          },
+          {
+            "role": "checkbox",
+            "name": "Preserve case",
+            "width": 114,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "TypeScript",
+            "width": 74,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S11_command_palette",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "TypeScript",
+            "width": 74,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Command query",
+            "width": 627,
+            "height": 20
+          }
+        ]
+      },
+      {
+        "context": "S12_settings_dark",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open settings.json",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Reset defaults",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Accent #7C9CFF",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #9AD69E",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #F3A07A",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #C4A7F5",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "slider",
+            "name": "Editor font size",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "role": "switch",
+            "name": "Reduce animations",
+            "width": 36,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "CRLF",
+            "width": 42,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S12_settings_light",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Light",
+            "width": 44,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open settings.json",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Reset defaults",
+            "width": 220,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Accent #7C9CFF",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #9AD69E",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #F3A07A",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Accent #C4A7F5",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "slider",
+            "name": "Editor font size",
+            "width": 16,
+            "height": 16
+          },
+          {
+            "role": "switch",
+            "name": "Reduce animations",
+            "width": 36,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "CRLF",
+            "width": 42,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S14_terminal_open",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "# QA Workspace",
+            "width": 102,
+            "height": 16
+          },
+          {
+            "role": "button",
+            "name": "Preview MD",
+            "width": 78,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close terminal",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "CRLF",
+            "width": 42,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S15_markdown_preview",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 180,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close sample.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "# NotepadPeak Markdown Fixture",
+            "width": 195,
+            "height": 16
+          },
+          {
+            "role": "button",
+            "name": "Hide Preview",
+            "width": 84,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Emmet",
+            "width": 54,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close preview",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "a",
+            "name": "Safe Link",
+            "width": 61,
+            "height": 17
+          },
+          {
+            "role": "a",
+            "name": "Click XSS",
+            "width": 64,
+            "height": 17
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Markdown",
+            "width": 73,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Dismiss notification",
+            "width": 24,
+            "height": 24
+          }
+        ]
+      },
+      {
+        "context": "S17_viewport_820x540",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 96,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close sample.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close binary.bin",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-10.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-11.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "context": "S17_viewport_1920x1080",
+        "kind": "smallTargets",
+        "items": [
+          {
+            "role": "menuitem",
+            "name": "File",
+            "width": 38,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Edit",
+            "width": 39,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Search",
+            "width": 59,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "View",
+            "width": 46,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Encoding",
+            "width": 73,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Language",
+            "width": 77,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Tools",
+            "width": 49,
+            "height": 26
+          },
+          {
+            "role": "menuitem",
+            "name": "Help",
+            "width": 44,
+            "height": 26
+          },
+          {
+            "role": "button",
+            "name": "Cycle theme: Dark",
+            "width": 43,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Choose accent color",
+            "width": 55,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New workspace file",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Open folder",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "textbox",
+            "name": "Filter files",
+            "width": 268,
+            "height": 20
+          },
+          {
+            "role": "button",
+            "name": "Close sample.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-2.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-3.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-4.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close alpha.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close created_qa.ts",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close README.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close sample.md",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close binary.bin",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-10.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Close untitled-11.txt",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "New tab",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Tab overflow and actions",
+            "width": 24,
+            "height": 24
+          },
+          {
+            "role": "button",
+            "name": "Quick Actions \u25be",
+            "width": 105,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "UTF-8",
+            "width": 49,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "LF",
+            "width": 26,
+            "height": 18
+          },
+          {
+            "role": "button",
+            "name": "Plain Text",
+            "width": 68,
+            "height": 18
+          }
+        ]
+      }
+    ],
+    "findings": [],
+    "timings": {
+      "startup_ms": 999.6,
+      "input_type_ms": 521.9
+    },
+    "screenshots_count": 29
+  }
+}

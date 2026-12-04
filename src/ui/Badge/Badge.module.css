@@ -1,0 +1,40 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  color: var(--tx-sec);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.accent {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: var(--ac-fg);
+}
+
+.subtleAccent {
+  background: var(--hv);
+  border-color: transparent;
+  color: var(--hv-text);
+}
+
+.success {
+  background: var(--success-bg);
+  border-color: transparent;
+  color: var(--success);
+}
+
+.danger {
+  background: var(--danger-bg);
+  border-color: transparent;
+  color: var(--danger);
+}

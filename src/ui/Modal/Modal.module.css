@@ -1,0 +1,52 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+}
+
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  padding: var(--sp-6);
+  border-radius: var(--r-modal);
+  background: var(--pn);
+  border: 1px solid var(--bd);
+  box-shadow: var(--sh-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  outline: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--tx-strong);
+}
+
+.body {
+  color: var(--mu);
+  line-height: 1.5;
+  font-size: var(--text-base);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}

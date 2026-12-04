@@ -1,0 +1,95 @@
+import { EditorView } from '@codemirror/view';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags as t } from '@lezer/highlight';
+import type { Extension } from '@codemirror/state';
+
+/** CodeMirror 6 theme bound dynamically to NotepadPeak CSS design tokens. */
+export function buildNotepadPeakCmTheme(fontSizePx: number, isDark: boolean): Extension[] {
+  const editorTheme = EditorView.theme(
+    {
+      '&': {
+        height: '100%',
+        backgroundColor: 'var(--bg)',
+        color: 'var(--tx)',
+        fontFamily: 'var(--font-mono)',
+        fontSize: `${fontSizePx}px`,
+      },
+      '.cm-scroller': {
+        fontFamily: 'var(--font-mono)',
+        lineHeight: '1.65',
+        overflow: 'auto',
+      },
+      '.cm-content': {
+        caretColor: 'var(--ac)',
+        paddingTop: '12px',
+        paddingBottom: '48px',
+      },
+      '.cm-cursor, .cm-dropCursor': {
+        borderLeftColor: 'var(--ac)',
+        borderLeftWidth: '2px',
+      },
+      '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+        backgroundColor: 'var(--ac-soft)',
+      },
+      '.cm-activeLine': {
+        backgroundColor: 'var(--line-active)',
+      },
+      '.cm-gutters': {
+        backgroundColor: 'var(--bg)',
+        color: 'var(--tx-gutter)',
+        border: 'none',
+        paddingLeft: '6px',
+        userSelect: 'none',
+      },
+      '.cm-lineNumbers .cm-gutterElement': {
+        minWidth: '40px',
+        paddingRight: '12px',
+        textAlign: 'right',
+      },
+      '.cm-activeLineGutter': {
+        backgroundColor: 'var(--line-active)',
+        color: 'var(--tx-sec)',
+      },
+      '.cm-foldGutter .cm-gutterElement': {
+        width: '14px',
+        color: 'var(--tx-dim)',
+      },
+      '.cm-bookmark-gutter': {
+        width: '14px',
+        cursor: 'pointer',
+      },
+      '.cm-matchingBracket': {
+        backgroundColor: 'var(--hv)',
+        outline: '1px solid var(--ac)',
+        borderRadius: '2px',
+      },
+      '.cm-minimap-gutter': {
+        borderLeft: '1px solid var(--bd)',
+        backgroundColor: 'var(--bg)',
+      },
+      '.cm-panels': {
+        backgroundColor: 'var(--pn)',
+        color: 'var(--tx)',
+        borderColor: 'var(--bd)',
+      },
+      '&.cm-focused': {
+        outline: 'none',
+      },
+    },
+    { dark: isDark },
+  );
+
+  const highlightStyle = HighlightStyle.define([
+    { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--syn-k)' },
+    { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--syn-s)' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: 'var(--syn-f)' },
+    { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: 'var(--syn-c)', fontStyle: 'italic' },
+    { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--syn-n)' },
+    { tag: [t.typeName, t.className, t.namespace, t.tagName], color: 'var(--syn-t)' },
+    { tag: [t.variableName, t.propertyName], color: 'var(--tx)' },
+    { tag: [t.punctuation, t.bracket, t.operator], color: 'var(--tx-sec)' },
+    { tag: t.heading, color: 'var(--ac)', fontWeight: '600' },
+  ]);
+
+  return [editorTheme, syntaxHighlighting(highlightStyle)];
+}

@@ -1,0 +1,31 @@
+.track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--bd);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--ac);
+}
+
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.indeterminate {
+  width: 35%;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--ac);
+  animation: indeterminate 1200ms var(--ease-standard) infinite;
+}

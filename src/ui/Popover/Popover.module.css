@@ -1,0 +1,25 @@
+.triggerWrap {
+  display: inline-flex;
+}
+
+.floating {
+  z-index: var(--z-popover);
+}
+
+.popover {
+  padding: var(--sp-3);
+  border-radius: var(--r-2xl);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  box-shadow: var(--sh-menu);
+  color: var(--tx);
+  min-width: 180px;
+}
+
+.popover:has(> [role='menu']) {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  min-width: 0;
+}

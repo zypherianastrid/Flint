@@ -1,0 +1,15 @@
+.horizontal {
+  width: 100%;
+  height: 1px;
+  background: var(--bd);
+  margin: var(--sp-1) 0;
+  flex-shrink: 0;
+}
+
+.vertical {
+  width: 1px;
+  height: 18px;
+  background: var(--bd-sep);
+  margin: 0 6px;
+  flex-shrink: 0;
+}

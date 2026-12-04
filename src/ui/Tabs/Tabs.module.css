@@ -1,0 +1,112 @@
+.tabBarOuter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  background: var(--pn);
+  border-bottom: 1px solid var(--bd);
+  min-width: 0;
+}
+
+.srOnlyTablist {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.tabList {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.tabList::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 38px;
+  padding: 0 10px 0 14px;
+  border-right: 1px solid var(--bd);
+  color: var(--mu);
+  font-size: var(--text-base);
+  user-select: none;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.tabTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 100%;
+  outline: none;
+}
+
+.tab:hover {
+  color: var(--tx);
+  background: var(--line-active);
+}
+
+.tabActive {
+  background: var(--bg);
+  color: var(--tx-strong);
+}
+
+.tabDragging {
+  box-shadow: var(--sh-float);
+  z-index: var(--z-sticky);
+  background: var(--rs);
+}
+
+.activeIndicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ac);
+}
+
+.dirtyDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--ac);
+  flex-shrink: 0;
+}
+
+.pinGlyph {
+  color: var(--ac);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.closeWrap {
+  opacity: 0.65;
+  transition: opacity calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
+}
+
+.tab:hover .closeWrap,
+.tabActive .closeWrap {
+  opacity: 1;
+}
+
+.addBtn {
+  margin: 0 8px;
+}

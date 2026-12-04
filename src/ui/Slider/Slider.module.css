@@ -1,0 +1,38 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.track {
+  position: relative;
+  width: 180px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bd);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.fill {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ac);
+  pointer-events: none;
+}
+
+.thumb {
+  position: absolute;
+  top: -6px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 8px;
+  background: var(--thumb-fg);
+  box-shadow: var(--sh-thumb-md);
+  cursor: grab;
+}
+
+.thumb:active {
+  cursor: grabbing;
+}

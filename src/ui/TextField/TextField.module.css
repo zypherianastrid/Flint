@@ -1,0 +1,90 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--tx-sec);
+  user-select: none;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-lg);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  color: var(--tx);
+  transition:
+    border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    box-shadow calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.control:focus-within {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.invalid {
+  border-color: var(--danger);
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primitiveWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  font-size: inherit;
+  line-height: 20px;
+  color: var(--tx-dim);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editable {
+  width: 100%;
+  min-height: 20px;
+  line-height: 20px;
+  color: var(--tx-strong);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  outline: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.editable:focus-visible {
+  outline: none;
+}
+
+.description {
+  font-size: var(--text-md);
+  color: var(--mu);
+}
+
+.error {
+  font-size: var(--text-md);
+  color: var(--danger);
+}

@@ -1,0 +1,59 @@
+.region {
+  position: fixed;
+  right: 16px;
+  bottom: 38px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  min-width: 280px;
+  max-width: 380px;
+  border-radius: var(--r-xl);
+  background: var(--el);
+  border: 1px solid var(--bd-strong);
+  box-shadow: var(--sh-menu);
+  overflow: hidden;
+}
+
+.body {
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.left {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.title {
+  color: var(--tx-strong);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.description {
+  margin-top: 2px;
+  color: var(--mu);
+  font-size: var(--text-md);
+}
+
+.timerTrack {
+  height: 2px;
+  width: 100%;
+  background: var(--bd);
+}
+
+.timerFill {
+  height: 100%;
+  background: var(--ac);
+  transform-origin: left center;
+}

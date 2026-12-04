@@ -1,0 +1,73 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  background: var(--bg);
+}
+
+.header {
+  height: 38px;
+  background: var(--pn);
+  border-bottom: 1px solid var(--bd);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.changeCount {
+  color: var(--mu);
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.mergeHost {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+}
+
+.mergeHost :global(.cm-mergeView) {
+  height: 100%;
+  display: flex;
+}
+
+.mergeHost :global(.cm-mergeViewEditors) {
+  display: flex;
+  width: 100%;
+  min-height: 100%;
+}
+
+.mergeHost :global(.cm-mergeViewEditor) {
+  flex: 1;
+  min-width: 0;
+  border-right: 1px solid var(--bd);
+}
+
+.mergeHost :global(.cm-mergeViewEditor:last-child) {
+  border-right: none;
+}
+
+.mergeHost :global(.cm-editor) {
+  height: 100%;
+}
+
+.mergeHost :global(.cm-changedLine) {
+  background: var(--diff-changed-bg);
+}
+
+.mergeHost :global(.cm-deletedChunk) {
+  background: var(--diff-deleted-bg);
+}
+
+.mergeHost :global(.cm-insertedLine) {
+  background: var(--diff-inserted-bg);
+}

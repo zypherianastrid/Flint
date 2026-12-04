@@ -1,0 +1,137 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.header {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--pn);
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-md);
+  color: var(--tx-strong);
+  font-weight: 500;
+}
+
+.body {
+  padding: 20px 28px;
+  color: var(--tx);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.body h1,
+.body h2,
+.body h3 {
+  color: var(--tx-strong);
+  margin: 18px 0 8px;
+  line-height: 1.3;
+}
+
+.body h1 {
+  font-size: 22px;
+  border-bottom: 1px solid var(--bd);
+  padding-bottom: 6px;
+}
+
+.body h2 {
+  font-size: 18px;
+}
+
+.body p {
+  margin: 0 0 12px;
+}
+
+.body code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--rs);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-xs);
+  padding: 1px 5px;
+}
+
+.body pre {
+  background: var(--pn);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-lg);
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.body pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.body table {
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+.body th,
+.body td {
+  border: 1px solid var(--bd);
+  padding: 6px 12px;
+  text-align: left;
+}
+
+.body th {
+  background: var(--pn);
+  color: var(--tx-strong);
+}
+
+.taskGlyph {
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--ac);
+}
+
+.body :global(.hljs-keyword),
+.body :global(.hljs-selector-tag),
+.body :global(.hljs-built_in) {
+  color: var(--syn-k);
+}
+
+.body :global(.hljs-string),
+.body :global(.hljs-attr),
+.body :global(.hljs-attribute) {
+  color: var(--syn-s);
+}
+
+.body :global(.hljs-title),
+.body :global(.hljs-function),
+.body :global(.hljs-section) {
+  color: var(--syn-f);
+}
+
+.body :global(.hljs-comment),
+.body :global(.hljs-quote) {
+  color: var(--syn-c);
+  font-style: italic;
+}
+
+.body :global(.hljs-number),
+.body :global(.hljs-literal) {
+  color: var(--syn-n);
+}
+
+.body :global(.hljs-type),
+.body :global(.hljs-class) {
+  color: var(--syn-t);
+}

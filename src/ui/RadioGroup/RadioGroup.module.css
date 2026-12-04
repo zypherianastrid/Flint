@@ -1,0 +1,100 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--tx-sec);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.radioItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  user-select: none;
+  color: var(--tx);
+}
+
+.circle {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--bd-strong);
+  background: var(--rs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.circleChecked {
+  border-color: var(--ac);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--ac);
+}
+
+/* Segmented variant matching Settings.dc.html .seg */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-lg);
+  background: var(--rs);
+  border: 1px solid var(--bd);
+}
+
+.segOption {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-md);
+  color: var(--mu);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  z-index: var(--z-base);
+  transition: color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.segOption:hover {
+  color: var(--tx);
+}
+
+.segOptionActive {
+  color: var(--tx-strong);
+}
+
+.segIndicator {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-md);
+  background: var(--hv);
+  z-index: -1;
+}

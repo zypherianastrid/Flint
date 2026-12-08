@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/zypherianastrid/NotepadPeak/releases"><img src="https://img.shields.io/badge/Version-v0.2.0-D97706?style=flat-square" alt="Versi v0.2.0" /></a>
+    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.2.0-D97706?style=flat-square" alt="Versi v0.2.0" /></a>
     <img src="https://img.shields.io/badge/Tauri-v2-24C8D8?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
     <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -17,13 +17,13 @@
     <img src="https://img.shields.io/badge/Open%20VSX-Extensions-A855F7?style=flat-square" alt="Ekstensi Open VSX" />
     <img src="https://img.shields.io/badge/LSP-JSON--RPC-16A34A?style=flat-square" alt="Native LSP" />
     <img src="https://img.shields.io/badge/Ripgrep-Search-333333?style=flat-square" alt="Ripgrep" />
-    <a href="https://github.com/zypherianastrid/NotepadPeak/releases"><img src="https://img.shields.io/badge/Windows-x64%20Installer-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows x64" /></a>
+    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Windows-x64%20Installer-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows x64" /></a>
   </p>
 </div>
 
-**Flint** (`v0.2.0`, sebelumnya *NotepadPeak*) adalah editor teks dan kode desktop modern yang minimalis dan siap produksi, dibangun dengan **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, dan **Rust**. Mengusung desain Graphite & Ember dengan ikon satu-warna dan tipografi IBM Plex, Flint menggabungkan responsivitas editor native yang ringan dengan dukungan ekstensi Open VSX, klien LSP Rust native, serta host ekstensi Node.js sidecar tanpa Electron.
+**Flint** (`v0.2.0`) adalah editor teks dan kode desktop modern yang minimalis dan siap produksi, dibangun dengan **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, dan **Rust**. Mengusung desain Graphite & Ember dengan ikon satu-warna dan tipografi IBM Plex, Flint menggabungkan responsivitas editor native yang ringan dengan dukungan ekstensi Open VSX, klien LSP Rust native, serta host ekstensi Node.js sidecar tanpa Electron.
 
-> **Unduh Installer Windows 64-bit:** Ambil `Flint-x64-setup.exe` (`v0.2.0`) di halaman [Releases](https://github.com/zypherianastrid/NotepadPeak/releases).
+> **Unduh Installer Windows 64-bit:** Ambil `Flint-x64-setup.exe` (`v0.2.0`) di halaman [Releases](https://github.com/zypherianastrid/Flint/releases).
 
 ---
 

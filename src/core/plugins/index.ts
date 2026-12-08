@@ -1,5 +1,6 @@
 export {
   BUILTIN_PLUGINS,
+  executeExtensionWorker,
   executePluginCommand,
   type PluginExecutionError,
   type PluginExecutionResult,

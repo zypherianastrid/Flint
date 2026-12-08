@@ -192,7 +192,7 @@ mod tests {
 
     #[test]
     fn lists_creates_renames_and_computes_diff() {
-        let dir = std::env::temp_dir().join(format!("notepadpeak_ws_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("flint_ws_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("mkdir");
 

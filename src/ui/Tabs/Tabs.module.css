@@ -2,7 +2,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 38px;
+  height: 36px;
   background: var(--pn);
   border-bottom: 1px solid var(--bd);
   min-width: 0;
@@ -20,7 +20,7 @@
 .tabList {
   display: flex;
   align-items: center;
-  height: 38px;
+  height: 36px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -36,8 +36,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  height: 38px;
-  padding: 0 10px 0 14px;
+  height: 36px;
+  padding: 0 8px 0 12px;
   border-right: 1px solid var(--bd);
   color: var(--mu);
   font-size: var(--text-base);
@@ -60,12 +60,12 @@
 
 .tab:hover {
   color: var(--tx);
-  background: var(--line-active);
+  background: var(--rs);
 }
 
 .tabActive {
-  background: var(--bg);
-  color: var(--tx-strong);
+  background: var(--bg-lowest);
+  color: var(--tx);
 }
 
 .tabDragging {
@@ -80,14 +80,14 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--ac);
+  background: var(--prim);
 }
 
 .dirtyDot {
   width: 7px;
   height: 7px;
-  border-radius: 4px;
-  background: var(--ac);
+  border-radius: var(--r-pill);
+  background: var(--ember);
   flex-shrink: 0;
 }
 

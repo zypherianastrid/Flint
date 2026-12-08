@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flint — Extension Store (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#16A34A',
+        'warning': '#D97706',
+        'light-primary': '#171717',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2F2F31',
+        'light-on-primary-container': '#F4F4F5',
+        'light-secondary': '#525252',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4E4E7',
+        'light-on-secondary-container': '#171717',
+        'light-tertiary': '#92400E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#171717',
+        'light-surface': '#FAFAFA',
+        'light-surface-dim': '#E4E4E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#ECECEE',
+        'light-surface-container-high': '#E4E4E7',
+        'light-surface-container-highest': '#D4D4D8',
+        'light-on-surface': '#171717',
+        'light-surface-variant': '#E4E4E7',
+        'light-on-surface-variant': '#525252',
+        'light-outline': '#737373',
+        'light-outline-variant': '#E4E4E7',
+        'light-inverse-surface': '#171717',
+        'light-inverse-on-surface': '#FAFAFA',
+        'light-inverse-primary': '#EDEDED',
+        'dark-primary': '#EDEDED',
+        'dark-on-primary': '#141415',
+        'dark-primary-container': '#2A2A2D',
+        'dark-on-primary-container': '#EDEDED',
+        'dark-secondary': '#A1A1A6',
+        'dark-on-secondary': '#141415',
+        'dark-secondary-container': '#232325',
+        'dark-on-secondary-container': '#EDEDED',
+        'dark-tertiary': '#F59E0B',
+        'dark-on-tertiary': '#141415',
+        'dark-tertiary-container': '#3B280E',
+        'dark-on-tertiary-container': '#FCD34D',
+        'dark-error': '#E5484D',
+        'dark-on-error': '#181818',
+        'dark-error-container': '#3B181A',
+        'dark-on-error-container': '#FCA5A5',
+        'dark-background': '#141415',
+        'dark-on-background': '#EDEDED',
+        'dark-surface': '#141415',
+        'dark-surface-dim': '#0F0F10',
+        'dark-surface-bright': '#232325',
+        'dark-surface-container-lowest': '#0F0F10',
+        'dark-surface-container-low': '#141415',
+        'dark-surface-container': '#19191B',
+        'dark-surface-container-high': '#232325',
+        'dark-surface-container-highest': '#2C2C2F',
+        'dark-on-surface': '#EDEDED',
+        'dark-surface-variant': '#232325',
+        'dark-on-surface-variant': '#A1A1A6',
+        'dark-outline': '#85858B',
+        'dark-outline-variant': '#27272A',
+        'dark-inverse-surface': '#EDEDED',
+        'dark-inverse-on-surface': '#141415',
+        'dark-inverse-primary': '#171717',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Window Titlebar -->
+    <header class="flex items-center justify-between px-gutter-md py-gutter-md bg-light-surface-container-low border-b border-light-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDinOzQtQ6pMybEYgiVNfMCKAjDrDX_1kSemH0QH_KZBy90xknVayCvGOMyEOQcF5_S1NgC1DMfHhouDZoaa2v1J1HYgWRFbTc4Oy_YqsKEDGazYynDb-298wxhRWk_X3OtBbbaYaZzKrXRSYgTNCBZSG0_Vgze4XWDNzqC0Lw0_g_3INNBBL3egSsZ8-5esRyMVZzKwFaoDQwYH0bxm6CxmRR2nxAPgJMzoh02xT-FYOplqoTIUawIsK8t" alt="Flint light icon" class="w-5 h-5 rounded-sm object-cover shrink-0">
+        <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Flint</span>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Extensions</span>
+      </div>
+
+      <button type="button" class="flex items-center justify-between gap-gutter-md w-96 h-8 px-gutter-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary transition-colors duration-state-change ease-state-change">
+        <span class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">search</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">Search sandboxed extensions</span>
+        </span>
+        <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Ctrl+Shift+X</kbd>
+      </button>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Refresh extension registry" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Extension Store Grid -->
+    <div class="flex-1 grid grid-cols-[48px_256px_1fr] bg-light-surface">
+      <!-- Activity Rail -->
+      <nav aria-label="Workspace tools" class="flex flex-col items-center py-gutter-sm gap-gutter-sm bg-light-surface-container-low border-r border-light-outline-variant">
+        <button type="button" aria-label="Explorer" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+        </button>
+        <button type="button" aria-label="Ripgrep search" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_search</span>
+        </button>
+        <button type="button" aria-label="Diff viewer" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">difference</span>
+        </button>
+        <button type="button" aria-label="Extensions" aria-current="page" class="w-9 h-9 rounded flex items-center justify-center bg-light-surface-container text-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">extension</span>
+        </button>
+        <div class="mt-auto">
+          <button type="button" aria-label="Settings" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Extension Sidebar -->
+      <aside aria-label="Installed and categories" class="p-gutter-sm bg-light-surface-container-low border-r border-light-outline-variant flex flex-col gap-gutter-md">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant absolute left-gutter-sm pointer-events-none" aria-hidden="true">filter_list</span>
+          <input type="search" placeholder="Filter by name or permission" aria-label="Filter extensions" class="w-full pl-8 pr-gutter-sm py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+
+        <section class="flex flex-col gap-gutter-xs">
+          <span class="px-gutter-xs font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Categories</span>
+          <ul class="flex flex-col gap-0.5 font-label text-label-md">
+            <li>
+              <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-1.5 rounded bg-light-secondary-container text-light-on-secondary-container">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">apps</span>
+                  <span data-design-text-token="label-md">All extensions</span>
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">42</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-md">Installed</span>
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">code</span>
+                  <span data-design-text-token="label-md">Formatters &amp; LSP</span>
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">18</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">account_tree</span>
+                  <span data-design-text-token="label-md">Git &amp; Diff</span>
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9</span>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+          <span class="px-gutter-xs font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Installed (2)</span>
+          <ul class="flex flex-col gap-1">
+            <li class="flex items-center justify-between px-gutter-sm py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">auto_fix_high</span>
+                <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">flint-prettier-format</span>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1.2.0</span>
+            </li>
+            <li class="flex items-center justify-between px-gutter-sm py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">table_chart</span>
+                <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">flint-csv-align</span>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.9.4</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- Extension Marketplace Catalog -->
+      <main class="p-gutter-xl flex flex-col gap-gutter-lg bg-light-surface">
+        <header class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">extension</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Extension Store</h1>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Web Worker–isolated plugins with Zod-validated manifests and explicit capability grants.
+              </p>
+            </div>
+          </div>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Install from manifest</span>
+          </button>
+        </header>
+
+        <!-- Catalog Cards Grid -->
+        <section aria-label="Available extensions" class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- Card 1: Installed -->
+          <article class="h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded bg-light-surface-container flex items-center justify-center text-light-primary shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_fix_high</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-gutter-xs">
+                      <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">flint-prettier-format</h2>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v1.2.0</span>
+                    </div>
+                    <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">flint-official · 48.2k installs</p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Installed</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Formats TypeScript, JSON, and Markdown buffers inside an isolated worker.
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">editor:buffer</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">worker:isolated</span>
+              </div>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Configure</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 2: Install -->
+          <article class="h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded bg-light-surface-container flex items-center justify-center text-light-primary shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings_ethernet</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-gutter-xs">
+                      <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">flint-rust-analyzer</h2>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v2.4.1</span>
+                    </div>
+                    <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">rust-tools · 61.9k installs</p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Verified</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Inlay type hints, go-to-definition, and Cargo diagnostics via LSP bridge.
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">lsp:rust</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">worker:isolated</span>
+              </div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Install</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 3: Install -->
+          <article class="h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded bg-light-surface-container flex items-center justify-center text-light-primary shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_tree</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-gutter-xs">
+                      <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">flint-git-lens</h2>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v0.8.3</span>
+                    </div>
+                    <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">flint-official · 34.1k installs</p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Verified</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">
+                Inline commit blame, branch history graph, and side-by-side hunk diffs.
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">git:read</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">worker:isolated</span>
+              </div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Install</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 4: Installed -->
+          <article class="h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded bg-light-surface-container flex items-center justify-center text-light-primary shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">table_chart</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-gutter-xs">
+                      <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">flint-csv-align</h2>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v0.9.4</span>
+                    </div>
+                    <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">data-kit · 19.7k installs</p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Installed</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Aligns delimited columns and previews large tabular CSV files smoothly.
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">editor:read</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant" data-design-text-token="mono-sm">worker:isolated</span>
+              </div>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Configure</span>
+              </button>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="flex items-center justify-between px-gutter-md py-3 bg-light-surface-container border-t border-light-outline-variant font-label text-label-sm text-light-on-surface-variant tabular-nums">
+      <div class="flex items-center gap-gutter-md">
+        <span class="inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">shield</span>
+          <span data-design-text-token="label-sm">Web Worker Sandbox · 0 unsandboxed</span>
+        </span>
+        <span data-design-text-token="label-sm">Registry: registry.flint.dev</span>
+      </div>
+      <span data-design-text-token="label-sm">Flint v0.4.2</span>
+    </footer>
+  </div>
+
+
+
+</body></html>

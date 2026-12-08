@@ -2,18 +2,19 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  height: 30px;
+  height: 32px;
   padding: 0 10px;
   border-radius: var(--r-lg);
   background: var(--rs);
   border: 1px solid var(--bd-sep);
   color: var(--tx);
+  box-sizing: border-box;
   transition:
     border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
-    box-shadow calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
 }
 
 .searchBox:focus-within {
   border-color: var(--ac);
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  background: var(--el);
 }

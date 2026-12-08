@@ -53,7 +53,7 @@ def main() -> None:
             page.on("console", lambda msg: errors.append(f"console.{msg.type}: {msg.text}") if msg.type == "error" else None)
 
             page.goto(URL, wait_until="networkidle")
-            page.wait_for_selector('[data-testid="notepadpeak-shell"]', timeout=15000)
+            page.wait_for_selector('[data-testid="flint-shell"]', timeout=15000)
             assert_zero_native_interactive(page)
 
             # 1. Verify Quick Open File (Ctrl+P)

@@ -34,4 +34,29 @@ describe('editorStore & language detection', () => {
     // Pinned id1 and dirty id2 remain; clean unpinned id3 is closed
     expect(useEditorStore.getState().tabs.map((t) => t.id)).toEqual([id1, id2]);
   });
+
+  it('updates file extension automatically when changing tab language', () => {
+    const store = useEditorStore.getState();
+    const id = store.newTab({ title: 'untitled-2.txt', content: '' });
+
+    store.setTabLanguage(id, 'sass');
+    let tab = useEditorStore.getState().tabs.find((t) => t.id === id);
+    expect(tab?.language).toBe('sass');
+    expect(tab?.title).toBe('untitled-2.sass');
+
+    store.setTabLanguage(id, 'python');
+    tab = useEditorStore.getState().tabs.find((t) => t.id === id);
+    expect(tab?.language).toBe('python');
+    expect(tab?.title).toBe('untitled-2.py');
+
+    store.setTabLanguage(id, 'typescript');
+    tab = useEditorStore.getState().tabs.find((t) => t.id === id);
+    expect(tab?.language).toBe('typescript');
+    expect(tab?.title).toBe('untitled-2.ts');
+
+    store.setTabLanguage(id, 'plaintext');
+    tab = useEditorStore.getState().tabs.find((t) => t.id === id);
+    expect(tab?.language).toBe('plaintext');
+    expect(tab?.title).toBe('untitled-2.txt');
+  });
 });

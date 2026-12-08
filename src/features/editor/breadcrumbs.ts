@@ -45,7 +45,7 @@ function lineOf(state: EditorState, pos: number): number {
 
 function extractMarkdownHeadingCrumbs(state: EditorState, cursorLine: number): SymbolCrumb[] {
   const stack: Array<{ level: number; crumb: SymbolCrumb }> = [];
-  const limit = Math.min(cursorLine, state.doc.lines, 4000);
+  const limit = Math.min(cursorLine, state.doc.lines, 1500);
   let inFence = false;
 
   for (let ln = 1; ln <= limit; ln++) {

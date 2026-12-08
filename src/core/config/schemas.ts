@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
   accentColor: '#7C9CFF',
   fontSize: 14,
-  fontFamily: 'JetBrains Mono',
+  fontFamily: 'IBM Plex Mono',
   animationSpeed: 'normal',
   reduceAnimations: false,
   language: 'en',

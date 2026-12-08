@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 SVG_PATH = ROOT / "public" / "logo.svg"
-OUT_PNG = Path(r"C:\Users\Administrator\.gemini\antigravity\brain\0da8b80e-5650-433f-a50d-3a7d9d142a73\scratch\notepadpeak-icon-1024.png")
+OUT_PNG = Path(r"C:\Users\Administrator\.gemini\antigravity\brain\2905d286-aaea-4960-b427-d2d17524d112\scratch\flint-icon-1024.png")
 
 
 def main() -> None:

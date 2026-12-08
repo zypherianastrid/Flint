@@ -1,7 +1,7 @@
 import { commands, type ConfigFileKind } from './bindings';
 import { isTauriRuntime } from './fileService';
 
-const STORAGE_KEY_PREFIX = 'notepadpeak:config:';
+const STORAGE_KEY_PREFIX = 'flint:config:';
 const memoryFallback = new Map<string, string>();
 
 function storageKey(kind: ConfigFileKind): string {

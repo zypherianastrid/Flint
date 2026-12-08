@@ -2,7 +2,7 @@ import { tinykeys, type KeybindingsMap } from 'tinykeys';
 import type { CommandDefinition } from '../commands';
 import type { KeybindingOverride } from '../config';
 
-const RECENT_COMMANDS_KEY = 'notepadpeak:recent_commands';
+const RECENT_COMMANDS_KEY = 'flint:recent_commands';
 let memoryRecentCommands: string[] = [];
 
 const KEY_CODE_MAP: Record<string, string> = {

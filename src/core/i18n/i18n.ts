@@ -21,15 +21,15 @@ const resources = {
         newFile: 'New File',
         openFile: 'Open File',
         openFolder: 'Open Folder',
-        recent: 'RECENT',
+        recent: 'Recent files',
       },
       explorer: {
         title: 'EXPLORER',
         newFile: 'New workspace file',
         openFolder: 'Open folder',
         filterLabel: 'Filter files',
-        filterPlaceholder: 'Filter files…',
-        openBuffers: 'OPEN BUFFERS',
+        filterPlaceholder: 'Filter files',
+        openBuffers: 'Open buffers',
       },
       settings: {
         title: 'SETTINGS',
@@ -217,15 +217,15 @@ const resources = {
         newFile: 'Berkas Baru',
         openFile: 'Buka Berkas',
         openFolder: 'Buka Folder',
-        recent: 'TERKINI',
+        recent: 'Berkas terkini',
       },
       explorer: {
         title: 'PENJELAJAH',
         newFile: 'Berkas ruang kerja baru',
         openFolder: 'Buka folder',
         filterLabel: 'Saring berkas',
-        filterPlaceholder: 'Saring berkas…',
-        openBuffers: 'BUFFER TERBUKA',
+        filterPlaceholder: 'Saring berkas',
+        openBuffers: 'Buffer terbuka',
       },
       settings: {
         title: 'PENGATURAN',
@@ -405,7 +405,7 @@ function syncDocumentLang(lng: LanguageCode): void {
   }
 }
 
-/** Initializes i18next wrapped for NotepadPeak with English and Indonesian locales. */
+/** Initializes i18next wrapped for Flint with English and Indonesian locales. */
 export async function initI18n(lng: LanguageCode = 'en'): Promise<I18nInstance> {
   if (!initPromise) {
     initPromise = i18n

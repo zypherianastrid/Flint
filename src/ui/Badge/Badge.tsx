@@ -10,7 +10,7 @@ export interface BadgeProps {
   className?: string;
 }
 
-/** Compact pill/chip matching NotepadPeak UI-project .chip styling. */
+/** Compact pill/chip styling. */
 export function Badge({ children, tone = 'default', className }: BadgeProps) {
   return <span className={clsx(styles.badge, tone !== 'default' && styles[tone], className)}>{children}</span>;
 }

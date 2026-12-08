@@ -6,7 +6,7 @@ use tauri::Manager;
 
 use crate::error::AppError;
 
-/// Configuration file identifier managed under NotepadPeak's config directory.
+/// Configuration file identifier managed under Flint's config directory.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Type, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum ConfigFileKind {
@@ -133,7 +133,7 @@ mod tests {
 
     #[test]
     fn reads_missing_then_writes_and_reads_config_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("notepadpeak_cfg_test_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("flint_cfg_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
         let missing = read_config_in_dir(&dir, ConfigFileKind::Settings).expect("read missing");

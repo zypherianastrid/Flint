@@ -34,8 +34,8 @@ describe('textTools', () => {
   });
 
   it('encodes/decodes Base64 & URL and formats JSON/HTML/XML', () => {
-    const b64 = encodeDecodeText('NotepadPeak ✓', 'base64-encode');
-    expect(encodeDecodeText(b64, 'base64-decode')).toBe('NotepadPeak ✓');
+    const b64 = encodeDecodeText('Flint ✓', 'base64-encode');
+    expect(encodeDecodeText(b64, 'base64-decode')).toBe('Flint ✓');
 
     const url = encodeDecodeText('a b&c=1', 'url-encode');
     expect(url).toBe('a%20b%26c%3D1');

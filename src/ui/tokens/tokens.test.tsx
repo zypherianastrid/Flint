@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ACCENT_PRESETS, MOTION_TOKENS, THEME_TOKENS, contrastForegroundForHex } from './index';
+import {
+  ACCENT_PRESETS,
+  MOTION_TOKENS,
+  THEME_TOKENS,
+  contrastForegroundForHex,
+  normalizeAdaptiveAccentHex,
+} from './index';
 import { ThemeProvider, useTheme } from '../../themes';
 import { getFileAccentToken } from '../../core/text/pathUtils';
 
@@ -35,20 +41,20 @@ function ThemeProbe() {
 }
 
 describe('Design & Motion Tokens', () => {
-  it('exposes exact NotepadPeak UI-project colors for dark, light, and amoled themes', () => {
-    expect(THEME_TOKENS.dark.bg).toBe('#0F1115');
-    expect(THEME_TOKENS.dark.panel).toBe('#12151A');
-    expect(THEME_TOKENS.dark.accent).toBe('#7C9CFF');
+  it('exposes exact Graphite & Ember colors for dark, light, and amoled themes', () => {
+    expect(THEME_TOKENS.dark.bg).toBe('#141415');
+    expect(THEME_TOKENS.dark.panel).toBe('#141415');
+    expect(THEME_TOKENS.dark.accent).toBe('#D97706');
 
-    expect(THEME_TOKENS.light.bg).toBe('#FAFAFB');
-    expect(THEME_TOKENS.light.panel).toBe('#F2F3F5');
-    expect(THEME_TOKENS.light.accent).toBe('#4F6FE8');
+    expect(THEME_TOKENS.light.bg).toBe('#FAFAFA');
+    expect(THEME_TOKENS.light.panel).toBe('#F4F4F5');
+    expect(THEME_TOKENS.light.accent).toBe('#D97706');
 
     expect(THEME_TOKENS.amoled.bg).toBe('#000000');
-    expect(ACCENT_PRESETS.map((p) => p.value)).toEqual(['#7C9CFF', '#9AD69E', '#F3A07A', '#C4A7F5']);
+    expect(ACCENT_PRESETS.map((p) => p.value)).toEqual(['#D97706', '#7C9CFF', '#9AD69E', '#C4A7F5']);
     expect(MOTION_TOKENS.durationsMs.instant).toBe(80);
-    expect(MOTION_TOKENS.durationsMs.fast).toBe(120);
-    expect(MOTION_TOKENS.durationsMs.base).toBe(180);
+    expect(MOTION_TOKENS.durationsMs.fast).toBe(140);
+    expect(MOTION_TOKENS.durationsMs.base).toBe(200);
     expect(MOTION_TOKENS.durationsMs.slow).toBe(260);
     expect(MOTION_TOKENS.durationsMs.slower).toBe(360);
   });
@@ -62,7 +68,7 @@ describe('Design & Motion Tokens', () => {
     );
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(document.documentElement.style.getPropertyValue('--ac')).toBe('#7C9CFF');
+    expect(document.documentElement.style.getPropertyValue('--ac')).toBe('#D97706');
 
     await user.click(screen.getByText('to-light'));
     expect(screen.getByTestId('resolved')).toHaveTextContent('light');
@@ -84,11 +90,11 @@ describe('Design & Motion Tokens', () => {
     expect(screen.getByTestId('reduce')).toHaveTextContent('true');
   });
 
-  it('picks WCAG AA >= 4.5:1 foreground for dark #7C9CFF and light #4F6FE8 accents', () => {
+  it('picks WCAG AA >= 4.5:1 foreground for Graphite & Ember accents', () => {
+    expect(contrastForegroundForHex('#D97706')).toBe('#0F1115');
     expect(contrastForegroundForHex('#7C9CFF')).toBe('#0F1115');
     expect(contrastForegroundForHex('#4F6FE8')).toBe('#FFFFFF');
     expect(contrastForegroundForHex('#9AD69E')).toBe('#0F1115');
-    expect(contrastForegroundForHex('#F3A07A')).toBe('#0F1115');
     expect(contrastForegroundForHex('#C4A7F5')).toBe('#0F1115');
   });
 
@@ -103,8 +109,8 @@ describe('Design & Motion Tokens', () => {
     expect(document.documentElement.style.getPropertyValue('--ac-fg')).toBe('#0F1115');
 
     await user.click(screen.getByText('to-light'));
-    expect(document.documentElement.style.getPropertyValue('--sbar-hv')).toBe('rgba(255, 255, 255, 0.2)');
-    expect(document.documentElement.style.getPropertyValue('--ac-fg')).toBe('#FFFFFF');
+    expect(document.documentElement.style.getPropertyValue('--sbar-hv')).toBe('rgba(15, 17, 21, 0.14)');
+    expect(document.documentElement.style.getPropertyValue('--ac-fg')).toBe('#0F1115');
 
     await user.click(screen.getByText('to-green'));
     expect(document.documentElement.style.getPropertyValue('--sbar-hv')).toBe('rgba(15, 17, 21, 0.14)');
@@ -128,8 +134,24 @@ describe('Design & Motion Tokens', () => {
       const lb = lum(b);
       return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
     };
-    expect(ratio('#788496', '#0F1115')).toBeGreaterThanOrEqual(4.5);
-    expect(ratio('#646D7D', '#FAFAFB')).toBeGreaterThanOrEqual(4.5);
+    expect(ratio('#85858B', '#141415')).toBeGreaterThanOrEqual(4.5);
+    expect(ratio('#66666D', '#FAFAFA')).toBeGreaterThanOrEqual(4.5);
     expect(ratio('#737F91', '#000000')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('adapts Windows wallpaper accent colors cleanly for dark, amoled, and light surfaces', () => {
+    const lum = (hex: string) => {
+      const c = hex.replace('#', '');
+      const [r = 0, g = 0, b = 0] = [0, 2, 4].map((i) => {
+        const s = parseInt(c.slice(i, i + 2), 16) / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const darkAdapted = normalizeAdaptiveAccentHex('#1A3A6E', 'dark');
+    const lightAdapted = normalizeAdaptiveAccentHex('#C2DCFF', 'light');
+    expect(lum(darkAdapted)).toBeGreaterThan(0.2);
+    expect(lum(lightAdapted)).toBeLessThan(0.35);
+    expect(normalizeAdaptiveAccentHex('invalid', 'light')).toBe('#D97706');
   });
 });

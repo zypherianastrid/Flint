@@ -1,13 +1,15 @@
 .statusBar {
-  height: 26px;
-  padding: 0 var(--sp-3);
-  background: var(--ac);
-  color: var(--ac-sbar-fg);
+  height: 34px;
+  padding: 0 var(--sp-4);
+  background: var(--rs);
+  border-top: 1px solid var(--bd);
+  color: var(--tx-sec);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--text-md);
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   user-select: none;
   flex-shrink: 0;
   transition:

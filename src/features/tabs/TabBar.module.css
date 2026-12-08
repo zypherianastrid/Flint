@@ -14,6 +14,15 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
-  padding: 0 var(--sp-2);
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+}
+
+.tabCount {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--mu);
+  padding: 0 4px;
+  user-select: none;
 }

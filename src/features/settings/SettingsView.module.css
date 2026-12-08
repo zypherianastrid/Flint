@@ -8,36 +8,44 @@
 }
 
 .rail {
-  width: 220px;
+  width: 240px;
   flex-shrink: 0;
   background: var(--pn);
   border-right: 1px solid var(--bd);
-  padding: 16px 10px;
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .railHeader {
-  font-size: 11px;
+  font-size: var(--text-md);
   font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--mu);
-  padding: 0 10px 8px;
+  letter-spacing: 0.01em;
+  color: var(--tx-sec);
+  padding: 0 12px 8px;
+  text-transform: lowercase;
+}
+
+.railHeader::first-letter {
+  text-transform: uppercase;
 }
 
 .navItem {
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
   display: flex;
   align-items: center;
+  gap: 8px;
   color: var(--mu);
   cursor: pointer;
   user-select: none;
+  border: 1px solid transparent;
   transition:
     background-color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard),
-    color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
+    color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard),
+    border-color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
 }
 
 .navItem:hover {
@@ -46,7 +54,9 @@
 }
 
 .navItemActive {
-  background: var(--hv);
+  background: var(--rs);
+  border-color: var(--bd);
+  box-shadow: var(--hl-top);
   color: var(--tx-strong);
   font-weight: 500;
 }
@@ -57,7 +67,7 @@
   border-top: 1px solid var(--bd);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .contentWrap {
@@ -68,25 +78,131 @@
 }
 
 .content {
-  padding: 28px 40px;
-  max-width: 780px;
+  padding: 24px 36px;
+  max-width: 760px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .headerRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   gap: 12px;
 }
 
 .sectionTitle {
+  margin: 0;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--tx-strong);
+}
+
+.themeCardsBlock {
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settingBlockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.themeCardGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.themeCard {
+  padding: 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--bd);
+  background: var(--pn);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--tx);
+  font: inherit;
+  transition: border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.themeCard:hover {
+  border-color: var(--bd-strong);
+}
+
+.themeCardActive {
+  border-color: var(--ember, var(--ac));
+  box-shadow: inset 0 0 0 1px var(--ember, var(--ac));
+}
+
+.themeMiniPreview {
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  display: flex;
+  overflow: hidden;
+}
+
+.cardDark {
+  background: #141415;
+}
+
+.cardLight {
+  background: #FAFAFA;
+}
+
+.cardAmoled {
+  background: #000000;
+}
+
+.themeMiniSidebar {
+  width: 12px;
+  border-right: 1px solid rgba(128, 128, 128, 0.2);
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.themeMiniLines {
+  flex: 1;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.themeMiniLines > span {
+  height: 4px;
+  width: 68%;
+  border-radius: 2px;
+  background: rgba(161, 161, 166, 0.38);
+}
+
+.themeMiniLines > .themeMiniEmber {
+  width: 34%;
+  background: #D97706;
+}
+
+.themeCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.themeCardHex {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--mu);
 }
 
 .settingRow {
@@ -94,7 +210,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 56px;
-  padding: 8px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--bd);
   gap: 24px;
 }

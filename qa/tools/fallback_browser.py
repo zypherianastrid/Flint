@@ -128,7 +128,7 @@ class MockIpcBackend:
     def handle(self, cmd: str, args: dict[str, Any] | None) -> Any:
         args = args or {}
         if cmd == "get_app_info":
-            return {"name": "NotepadPeak", "version": "0.1.0", "os": "windows", "arch": "x86_64"}
+            return {"name": "Flint", "version": "0.1.0", "os": "windows", "arch": "x86_64"}
         if cmd == "get_startup_paths":
             out = list(self.startup_paths)
             self.startup_paths.clear()
@@ -431,7 +431,7 @@ class FallbackBrowserSession:
 
     def reload_page(self) -> None:
         self.page.goto(self.url, wait_until="networkidle")
-        self.page.wait_for_selector('[data-testid="notepadpeak-shell"]', timeout=15000)
+        self.page.wait_for_selector('[data-testid="flint-shell"]', timeout=15000)
 
     def close(self) -> None:
         try:
@@ -500,7 +500,7 @@ def _build_mock_init_script() -> str:
           window.__TAURI_INTERNALS__.runCallback(hid, {{
             event: 'terminal:data',
             id: hid,
-            payload: {{ session_id: res, data: 'PS C:\\\\NotepadPeak> ' }},
+            payload: {{ session_id: res, data: 'PS C:\\\\Flint> ' }},
           }});
         }}
       }}, 40);
@@ -591,7 +591,7 @@ def launch_fallback_browser(
 
     t0 = time.perf_counter()
     page.goto(url, wait_until="networkidle")
-    page.wait_for_selector('[data-testid="notepadpeak-shell"]', timeout=15000)
+    page.wait_for_selector('[data-testid="flint-shell"]', timeout=15000)
     startup_ms = (time.perf_counter() - t0) * 1000.0
 
     return FallbackBrowserSession(

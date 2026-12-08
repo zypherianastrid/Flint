@@ -147,6 +147,148 @@ export interface TerminalDataEvent {
   data: string;
 }
 
+export type VscodeExtensionSummary = {
+  id: string;
+  namespace: string;
+  name: string;
+  display_name: string;
+  description: string;
+  version: string;
+  download_count: number;
+  verified: boolean;
+  download_url: string;
+  readme_url: string | null;
+  icon_url: string | null;
+  categories: string[];
+  compatibility: string;
+  updated_at: string;
+};
+
+export type VscodeExtensionDetail = {
+  summary: VscodeExtensionSummary;
+  readme_markdown: string;
+  permissions: string[];
+  versions: string[];
+  homepage: string | null;
+  repository: string | null;
+  license: string | null;
+};
+
+export type InstalledVscodeTheme = {
+  id: string;
+  label: string;
+  ui_theme: string;
+  bg: string | null;
+  bg_lowest: string | null;
+  panel: string | null;
+  border: string | null;
+  tx: string | null;
+  tx_sec: string | null;
+  accent: string | null;
+  syn_k: string | null;
+  syn_s: string | null;
+  syn_f: string | null;
+  syn_c: string | null;
+  syn_n: string | null;
+  syn_t: string | null;
+  selection_bg: string | null;
+  status_bg: string | null;
+  tab_active_bg: string | null;
+  line_num_fg: string | null;
+};
+
+export type InstalledVscodeSnippet = {
+  language: string;
+  prefix: string;
+  body: string;
+  description: string;
+};
+
+export type InstalledExtensionRecord = {
+  id: string;
+  namespace: string;
+  name: string;
+  display_name: string;
+  version: string;
+  description: string;
+  publisher: string;
+  enabled: boolean;
+  kind: string;
+  compatibility: string;
+  permissions: string[];
+  install_dir: string;
+  manifest_json: string;
+  themes: InstalledVscodeTheme[];
+  snippets: InstalledVscodeSnippet[];
+  worker_source: string | null;
+  commands: string[];
+  main_entry: string | null;
+  readme: string;
+};
+
+export type ExtHostStatus = {
+  available: boolean;
+  running: boolean;
+  runtime_name: string;
+  runtime_path: string | null;
+  activated_ids: string[];
+  registered_commands: string[];
+};
+
+export type ExtHostActivateResult = {
+  extension_id: string;
+  commands: string[];
+};
+
+export type LspServerStatus = {
+  language_id: string;
+  server_name: string;
+  command: string;
+  available: boolean;
+  running: boolean;
+  source: string;
+};
+
+export type LspDiagnostic = {
+  start_line: number;
+  start_col: number;
+  end_line: number;
+  end_col: number;
+  severity: 'error' | 'warning' | 'info' | 'hint' | string;
+  message: string;
+  source: string;
+};
+
+export type LspCompletionItem = {
+  label: string;
+  detail: string | null;
+  kind: string;
+  insert_text: string | null;
+  documentation: string | null;
+};
+
+export type LspHoverResult = {
+  contents: string;
+  start_line: number | null;
+  start_col: number | null;
+  end_line: number | null;
+  end_col: number | null;
+};
+
+export type LspLocation = {
+  uri: string;
+  line: number;
+  column: number;
+};
+
+export type LspTextEdit = {
+  start_line: number;
+  start_col: number;
+  end_line: number;
+  end_col: number;
+  new_text: string;
+};
+
 export type Result<T, E> = { status: 'ok'; data: T } | { status: 'error'; error: E };
 
 async function invokeResult<T>(cmd: string, args?: Record<string, unknown>): Promise<Result<T, AppError>> {
@@ -160,6 +302,7 @@ async function invokeResult<T>(cmd: string, args?: Record<string, unknown>): Pro
 export const commands = {
   getAppInfo: () => invokeResult<AppInfo>('get_app_info'),
   getStartupPaths: () => invokeResult<string[]>('get_startup_paths'),
+  getSystemAccentColor: () => invokeResult<string | null>('get_system_accent_color'),
   readFileText: (path: string) => invokeResult<FileReadResult>('read_file_text', { path }),
   readHugeFileChunk: (path: string, offset: number, maxBytes: number) =>
     invokeResult<HugeChunkResult>('read_huge_file_chunk', { path, offset, maxBytes }),
@@ -205,6 +348,68 @@ export const commands = {
   terminalResize: (sessionId: string, cols: number, rows: number) =>
     invokeResult<void>('terminal_resize', { sessionId, cols, rows }),
   terminalKill: (sessionId: string) => invokeResult<boolean>('terminal_kill', { sessionId }),
+  searchVscodeExtensions: (query: string, category: string | null, offset: number, size: number) =>
+    invokeResult<VscodeExtensionSummary[]>('search_vscode_extensions', { query, category, offset, size }),
+  getVscodeExtensionDetail: (namespace: string, name: string) =>
+    invokeResult<VscodeExtensionDetail>('get_vscode_extension_detail', { namespace, name }),
+  installVscodeExtension: (
+    namespace: string,
+    name: string,
+    version: string | null,
+    downloadUrl: string | null,
+  ) =>
+    invokeResult<InstalledExtensionRecord>('install_vscode_extension', {
+      namespace,
+      name,
+      version,
+      downloadUrl,
+    }),
+  listInstalledExtensions: () =>
+    invokeResult<InstalledExtensionRecord[]>('list_installed_extensions'),
+  setExtensionEnabled: (id: string, enabled: boolean) =>
+    invokeResult<InstalledExtensionRecord>('set_extension_enabled', { id, enabled }),
+  uninstallExtension: (id: string) =>
+    invokeResult<void>('uninstall_extension', { id }),
+  installFlintManifestExtension: (manifestJson: string) =>
+    invokeResult<InstalledExtensionRecord>('install_flint_manifest_extension', { manifestJson }),
+  lspDetectServers: () => invokeResult<LspServerStatus[]>('lsp_detect_servers'),
+  lspStart: (languageId: string, workspaceRoot: string | null, commandOverride: string | null) =>
+    invokeResult<LspServerStatus>('lsp_start', { languageId, workspaceRoot, commandOverride }),
+  lspNotifyDocument: (
+    languageId: string,
+    filePath: string,
+    version: number,
+    text: string,
+    kind: 'open' | 'change' | 'close',
+  ) =>
+    invokeResult<void>('lsp_notify_document', { languageId, filePath, version, text, kind }),
+  lspRequestCompletion: (languageId: string, filePath: string, line: number, character: number) =>
+    invokeResult<LspCompletionItem[]>('lsp_request_completion', { languageId, filePath, line, character }),
+  lspRequestHover: (languageId: string, filePath: string, line: number, character: number) =>
+    invokeResult<LspHoverResult | null>('lsp_request_hover', { languageId, filePath, line, character }),
+  lspRequestDefinition: (languageId: string, filePath: string, line: number, character: number) =>
+    invokeResult<LspLocation[]>('lsp_request_definition', { languageId, filePath, line, character }),
+  lspRequestFormat: (languageId: string, filePath: string, tabSize: number, insertSpaces: boolean) =>
+    invokeResult<LspTextEdit[]>('lsp_request_format', { languageId, filePath, tabSize, insertSpaces }),
+  lspStop: (languageId: string) => invokeResult<boolean>('lsp_stop', { languageId }),
+  extHostStatus: () => invokeResult<ExtHostStatus>('ext_host_status'),
+  extHostStart: (workspaceRoot: string | null) =>
+    invokeResult<ExtHostStatus>('ext_host_start', { workspaceRoot }),
+  extHostActivateExtension: (extensionId: string, installDir: string, mainEntry: string) =>
+    invokeResult<ExtHostActivateResult>('ext_host_activate_extension', {
+      extensionId,
+      installDir,
+      mainEntry,
+    }),
+  extHostExecuteCommand: (commandId: string) =>
+    invokeResult<string>('ext_host_execute_command', { commandId }),
+  extHostSyncDocument: (filePath: string, languageId: string, text: string, version: number) =>
+    invokeResult<void>('ext_host_sync_document', { filePath, languageId, text, version }),
+  extHostRequestCompletions: (filePath: string, line: number, character: number) =>
+    invokeResult<LspCompletionItem[]>('ext_host_request_completions', { filePath, line, character }),
+  extHostRequestFormat: (filePath: string, tabSize: number, insertSpaces: boolean) =>
+    invokeResult<LspTextEdit[]>('ext_host_request_format', { filePath, tabSize, insertSpaces }),
+  extHostStop: () => invokeResult<boolean>('ext_host_stop'),
   isE2eMode: () => invokeResult<boolean>('is_e2e_mode'),
   getE2eDialogOverride: (kind: string) =>
     invokeResult<string | null>('get_e2e_dialog_override', { kind }),

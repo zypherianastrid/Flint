@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Phase 1 Playwright end-to-end verification for NotepadPeak UI library and themes.
-Verifies zero native interactive/form elements, exact NotepadPeak UI-project theme tokens,
+Phase 1 Playwright end-to-end verification for Flint UI library and themes.
+Verifies zero native interactive/form elements, exact Flint theme tokens,
 interactive component behavior, and captures visual verification screenshots.
 """
 
@@ -55,7 +55,7 @@ def main() -> int:
             page.on("pageerror", lambda err: page_errors.append(str(err)))
 
             page.goto(BASE_URL, wait_until="networkidle")
-            page.wait_for_selector('[data-testid="notepadpeak-shell"]')
+            page.wait_for_selector('[data-testid="flint-shell"]')
 
             # 1. Verify Dark theme tokens matching Main.dc.html
             assert page.evaluate("document.documentElement.getAttribute('data-theme')") == "dark"
@@ -91,7 +91,7 @@ def main() -> int:
 
             # 4. Test Tabs switch and New Tab
             page.get_by_role("tab", name="tabs.tsx").click()
-            assert "tabs.tsx · NotepadPeak" in page.inner_text("header")
+            assert "tabs.tsx · Flint" in page.inner_text("header")
             page.get_by_role("button", name="New tab").click()
             assert page.get_by_role("tab", name="note-5.md").count() == 1
 

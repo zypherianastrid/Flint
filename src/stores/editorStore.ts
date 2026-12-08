@@ -3,7 +3,7 @@ import { immer } from 'zustand/middleware/immer';
 import { nanoid } from 'nanoid';
 import type { FileEncoding, LineEnding } from '../core/ipc';
 import type { SessionSnapshot } from '../core/config/sessionService';
-import { detectLanguageId } from '../features/editor/languages';
+import { detectLanguageId, replaceFilenameExtensionForLanguage } from '../features/editor/languages';
 
 export interface UndoEntry {
   id: string;
@@ -56,6 +56,32 @@ export interface DiffTarget {
   rightText: string;
 }
 
+const LARGE_TEXT_THRESHOLD = 65_536;
+const LARGE_HISTORY_THRESHOLD = 262_144;
+const SESSION_PERSIST_MAX_CHARS = 512_000;
+
+/** Computes UTF-8 byte length without allocating an entire Uint8Array for multi-MB buffers. */
+export function fastUtf8ByteLength(text: string): number {
+  if (text.length <= LARGE_TEXT_THRESHOLD) {
+    return new TextEncoder().encode(text).byteLength;
+  }
+  let bytes = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code < 0x80) {
+      bytes += 1;
+    } else if (code < 0x800) {
+      bytes += 2;
+    } else if (code >= 0xd800 && code <= 0xdbff) {
+      bytes += 4;
+      i += 1;
+    } else {
+      bytes += 3;
+    }
+  }
+  return bytes;
+}
+
 export interface EditorStoreState {
   tabs: DocumentTab[];
   activeTabId: string | null;
@@ -88,6 +114,7 @@ export interface EditorStoreState {
   exportSessionSnapshot: () => SessionSnapshot;
   hydrateSessionSnapshot: (snapshot: SessionSnapshot) => void;
   updateContent: (id: string, content: string, historyLabel?: string) => void;
+  markBufferDirtyMeta: (id: string, isDirty: boolean, sizeBytes: number) => void;
   markSaved: (id: string, path: string, title: string, content: string) => void;
   closeTab: (id: string) => void;
   closeOtherTabs: (id: string) => void;
@@ -95,7 +122,11 @@ export interface EditorStoreState {
   closeSavedTabs: () => void;
   togglePin: (id: string) => void;
   reorderTabs: (fromIndex: number, toIndex: number) => void;
-  setTabLanguage: (id: string, language: string) => void;
+  setTabLanguage: (
+    id: string,
+    language: string,
+    options?: { title?: string; path?: string | null },
+  ) => void;
   setTabEncoding: (id: string, encoding: FileEncoding) => void;
   setTabEol: (id: string, eol: LineEnding) => void;
   setTabIndent: (id: string, indentSize: number, useSpaces: boolean) => void;
@@ -144,17 +175,20 @@ function createInitialTab(opts?: {
     selectionCount: 1,
     selectionChars: 0,
     zoomPct: 100,
-    sizeBytes: opts?.sizeBytes ?? new TextEncoder().encode(content).byteLength,
+    sizeBytes: opts?.sizeBytes ?? fastUtf8ByteLength(content),
     isHugeFile: opts?.isHugeFile ?? false,
     bookmarks: [],
-    history: [
-      {
-        id: nanoid(6),
-        timestamp: Date.now(),
-        label: opts?.path ? 'Opened file' : 'Created buffer',
-        content,
-      },
-    ],
+    history:
+      content.length > LARGE_HISTORY_THRESHOLD
+        ? []
+        : [
+            {
+              id: nanoid(6),
+              timestamp: Date.now(),
+              label: opts?.path ? 'Opened file' : 'Created buffer',
+              content,
+            },
+          ],
     historyIndex: 0,
   };
 }
@@ -162,7 +196,7 @@ function createInitialTab(opts?: {
 const DEFAULT_SAMPLE_CONTENT = `import { invoke } from "@tauri-apps/api/core";
 import type { AppInfo } from "./bindings";
 
-// NotepadPeak Editor — Phase 2 Live Buffer
+// Flint Editor — Live Buffer
 export async function loadAppInfo(): Promise<AppInfo> {
   return await invoke<AppInfo>("get_app_info");
 }
@@ -188,12 +222,12 @@ export const useEditorStore = create<EditorStoreState>()(
     splitMode: 'none' as SplitMode,
     focusedPane: 'primary' as const,
     diffTarget: null,
-    workspaceRoot: 'notepadpeak',
+    workspaceRoot: 'flint',
     sidebarVisible: true,
     toolbarVisible: true,
     historyPanelOpen: false,
     recentFiles: [
-      { path: '~/projects/notepadpeak', title: 'notepadpeak', folder: '~/projects' },
+      { path: '~/projects/flint', title: 'flint', folder: '~/projects' },
       { path: '~/documents/notes.md', title: 'notes.md', folder: '~/documents' },
     ],
 
@@ -310,7 +344,14 @@ export const useEditorStore = create<EditorStoreState>()(
         if (tab.content === content) return;
         tab.content = content;
         tab.isDirty = content !== tab.savedContent;
-        tab.sizeBytes = new TextEncoder().encode(content).byteLength;
+        tab.sizeBytes = fastUtf8ByteLength(content);
+        if (content.length > LARGE_HISTORY_THRESHOLD) {
+          if (tab.history.length > 0) {
+            tab.history = [];
+            tab.historyIndex = 0;
+          }
+          return;
+        }
         // [OPTIMASI-#4] Coalesce rapid consecutive typing snapshots within 1200ms to bound RAM.
         const label = historyLabel ?? 'Edit';
         const now = Date.now();
@@ -338,6 +379,14 @@ export const useEditorStore = create<EditorStoreState>()(
         if (base.length > 50) base.shift();
         tab.history = base;
         tab.historyIndex = base.length - 1;
+      }),
+
+    markBufferDirtyMeta: (id, isDirty, sizeBytes) =>
+      set((state) => {
+        const tab = state.tabs.find((t) => t.id === id);
+        if (!tab || tab.isHugeFile) return;
+        if (tab.isDirty !== isDirty) tab.isDirty = isDirty;
+        if (tab.sizeBytes !== sizeBytes) tab.sizeBytes = sizeBytes;
       }),
 
     markSaved: (id, path, title, content) =>
@@ -413,10 +462,23 @@ export const useEditorStore = create<EditorStoreState>()(
         }
       }),
 
-    setTabLanguage: (id, language) =>
+    setTabLanguage: (id, language, options) =>
       set((state) => {
         const tab = state.tabs.find((t) => t.id === id);
-        if (tab) tab.language = language;
+        if (!tab) return;
+        const prevPath = tab.path;
+        tab.language = language;
+        const nextTitle =
+          options?.title ?? replaceFilenameExtensionForLanguage(tab.title, language);
+        tab.title = nextTitle;
+        if (options?.path !== undefined) {
+          tab.path = options.path;
+          if (prevPath && options.path) {
+            state.recentFiles = state.recentFiles.map((r) =>
+              r.path === prevPath ? { ...r, path: options.path!, title: nextTitle } : r,
+            );
+          }
+        }
       }),
 
     setTabEncoding: (id, encoding) =>
@@ -513,7 +575,7 @@ export const useEditorStore = create<EditorStoreState>()(
       const state = get();
       return {
         tabs: state.tabs
-          .filter((t) => !t.isHugeFile)
+          .filter((t) => !t.isHugeFile && t.content.length <= SESSION_PERSIST_MAX_CHARS)
           .map((t) => ({
             id: t.id,
             path: t.path,
@@ -571,7 +633,7 @@ export const useEditorStore = create<EditorStoreState>()(
             selectionCount: 1,
             selectionChars: 0,
             zoomPct: t.zoomPct,
-            sizeBytes: new TextEncoder().encode(t.content).byteLength,
+            sizeBytes: fastUtf8ByteLength(t.content),
             isHugeFile: false,
             bookmarks: [...t.bookmarks],
             history: [

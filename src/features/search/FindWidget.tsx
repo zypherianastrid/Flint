@@ -1,5 +1,6 @@
 import React from 'react';
-import { Badge, Button, IconButton, Menu, Popover, Presence, TextInputPrimitive } from '../../ui';
+import clsx from 'clsx';
+import { Button, IconButton, Menu, Popover, Presence, TextInputPrimitive } from '../../ui';
 import { useSearchStore } from '../../stores/searchStore';
 import styles from './FindWidget.module.css';
 
@@ -32,7 +33,7 @@ function ToggleChip({
       tabIndex={0}
       aria-label={`${label}: ${text}`}
       aria-pressed={active}
-      className={styles.chipBtn}
+      className={clsx(styles.chipBtn, active && styles.chipBtnActive)}
       onClick={onToggle}
       onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -41,9 +42,7 @@ function ToggleChip({
         }
       }}
     >
-      <span aria-hidden="true">
-        <Badge tone={active ? 'subtleAccent' : 'default'}>{text}</Badge>
-      </span>
+      <span aria-hidden="true">{text}</span>
     </div>
   );
 }

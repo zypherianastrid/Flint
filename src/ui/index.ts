@@ -3,7 +3,7 @@ export type { AccentSwatchOption, AccentSwatchPickerProps } from './AccentSwatch
 export { Badge } from './Badge/Badge';
 export type { BadgeProps, BadgeTone } from './Badge/Badge';
 export { BrandLogo } from './BrandLogo/BrandLogo';
-export type { BrandLogoProps } from './BrandLogo/BrandLogo';
+export type { BrandLogoProps, BrandLogoVariant } from './BrandLogo/BrandLogo';
 export { Button } from './Button/Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button/Button';
 export { Checkbox } from './Checkbox/Checkbox';
@@ -18,6 +18,8 @@ export { Divider } from './Divider/Divider';
 export type { DividerProps } from './Divider/Divider';
 export { EmptyState } from './EmptyState/EmptyState';
 export type { EmptyStateProps } from './EmptyState/EmptyState';
+export { FileIcon, resolveFileIconKind } from './FileIcon/FileIcon';
+export type { FileIconKind, FileIconProps } from './FileIcon/FileIcon';
 export { Icon } from './Icon/Icon';
 export type { IconName, IconProps } from './Icon/Icon';
 export { IconButton } from './IconButton/IconButton';

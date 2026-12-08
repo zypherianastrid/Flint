@@ -11,7 +11,7 @@ describe('TerminalPanel', () => {
 
     const { container } = render(
       <ThemeProvider>
-        <TerminalPanel cwd="notepadpeak" onClose={onClose} />
+        <TerminalPanel cwd="flint" onClose={onClose} />
       </ThemeProvider>,
     );
 

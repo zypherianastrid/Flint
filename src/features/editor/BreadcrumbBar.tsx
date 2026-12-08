@@ -1,8 +1,7 @@
 import React from 'react';
-import { Badge, Tooltip } from '../../ui';
+import { FileIcon, Icon, Tooltip } from '../../ui';
 import { getRelativePathSegments, middleTruncatePath } from '../../core/text/pathUtils';
 import { isJsonLanguage, isMarkdownLanguage } from './languages';
-import { isEmmetSupportedLanguage } from './emmet';
 import type { SymbolCrumb } from './breadcrumbs';
 import styles from './BreadcrumbBar.module.css';
 
@@ -11,13 +10,11 @@ export interface BreadcrumbBarProps {
   filePath: string | null;
   workspaceRoot: string | null;
   languageId: string;
-  emmetEnabled: boolean;
   markdownPreviewOpen: boolean;
   symbols: readonly SymbolCrumb[];
   onJumpToLine: (line: number) => void;
   onToggleMarkdownPreview: () => void;
   onFormatJson: () => void;
-  onExpandEmmet: () => void;
 }
 
 /** Slim breadcrumb path + active symbol outline header above CodeMirror ([QW-#3]). */
@@ -26,17 +23,14 @@ export function BreadcrumbBar({
   filePath,
   workspaceRoot,
   languageId,
-  emmetEnabled,
   markdownPreviewOpen,
   symbols,
   onJumpToLine,
   onToggleMarkdownPreview,
   onFormatJson,
-  onExpandEmmet,
 }: BreadcrumbBarProps) {
   const pathSegments = filePath ? getRelativePathSegments(filePath, workspaceRoot) : [title];
   const displaySegments = pathSegments.length > 0 ? pathSegments : [title];
-  const emmetReady = emmetEnabled && isEmmetSupportedLanguage(languageId);
 
   return (
     <nav className={styles.bar} aria-label="Document breadcrumbs" data-testid="breadcrumb-bar">
@@ -45,13 +39,23 @@ export function BreadcrumbBar({
           <React.Fragment key={`${seg}-${idx}`}>
             {idx > 0 ? (
               <span className={styles.separator} aria-hidden="true">
-                /
+                <Icon name="chevron-right" size={12} />
               </span>
             ) : null}
-            {idx === displaySegments.length - 1 && filePath ? (
-              <Tooltip content={filePath}>
-                <span className={styles.segment}>{middleTruncatePath(seg, 32)}</span>
-              </Tooltip>
+            {idx === displaySegments.length - 1 ? (
+              filePath ? (
+                <Tooltip content={filePath}>
+                  <span className={`${styles.segment} ${styles.fileSegment}`}>
+                    <FileIcon filename={seg} size={14} />
+                    <span>{middleTruncatePath(seg, 32)}</span>
+                  </span>
+                </Tooltip>
+              ) : (
+                <span className={`${styles.segment} ${styles.fileSegment}`}>
+                  <FileIcon filename={seg} size={14} />
+                  <span>{seg}</span>
+                </span>
+              )
             ) : (
               <span className={styles.segment}>{seg}</span>
             )}
@@ -61,7 +65,7 @@ export function BreadcrumbBar({
         {symbols.slice(-3).map((sym, idx) => (
           <React.Fragment key={`${sym.line}-${sym.label}-${idx}`}>
             <span className={styles.separator} aria-hidden="true">
-              ›
+              <Icon name="chevron-right" size={12} />
             </span>
             <span
               role="button"
@@ -87,7 +91,7 @@ export function BreadcrumbBar({
           <div
             role="button"
             tabIndex={0}
-            className={`${styles.pill} ${markdownPreviewOpen ? styles.pillActive : ''}`}
+            className={`${styles.crumbAction} ${markdownPreviewOpen ? styles.crumbActionActive : ''}`}
             onClick={onToggleMarkdownPreview}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -104,7 +108,7 @@ export function BreadcrumbBar({
           <div
             role="button"
             tabIndex={0}
-            className={styles.pill}
+            className={styles.crumbAction}
             onClick={onFormatJson}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -115,25 +119,6 @@ export function BreadcrumbBar({
           >
             Format JSON
           </div>
-        ) : null}
-
-        {emmetReady ? (
-          <Tooltip content="Expand Emmet abbreviation at cursor" shortcut="Ctrl E">
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={onExpandEmmet}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onExpandEmmet();
-                }
-              }}
-              style={{ cursor: 'pointer' }}
-            >
-              <Badge tone="accent">Emmet</Badge>
-            </div>
-          </Tooltip>
         ) : null}
       </div>
     </nav>

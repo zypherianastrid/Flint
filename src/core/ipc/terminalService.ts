@@ -55,9 +55,9 @@ export async function spawnTerminalSession(params: {
   // Interactive web preview fallback when running outside Tauri desktop host
   const sessionId = 'web-pty-1';
   let lineBuffer = '';
-  const cwdLabel = params.cwd || 'notepadpeak';
+  const cwdLabel = params.cwd || 'flint';
   const prompt = `\r\n\x1b[34m${cwdLabel}\x1b[0m $ `;
-  params.onData(`NotepadPeak Terminal (Web Preview · Run 'pnpm tauri dev' for native PTY)${prompt}`);
+  params.onData(`Flint Terminal (Web Preview · Run 'pnpm tauri dev' for native PTY)${prompt}`);
 
   return {
     sessionId,

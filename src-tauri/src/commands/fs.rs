@@ -138,7 +138,7 @@ pub fn write_file_text(
     let bytes = encode_text(&content, encoding, eol)?;
     let written_len = bytes.len() as f64;
 
-    let tmp_path = target.with_extension("notepadpeak.tmp");
+    let tmp_path = target.with_extension("flint.tmp");
     {
         let mut tmp_file = File::create(&tmp_path)?;
         tmp_file.write_all(&bytes)?;
@@ -210,7 +210,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .expect("time")
             .as_nanos();
-        let file_path = std::env::temp_dir().join(format!("notepadpeak_test_{unique}.txt"));
+        let file_path = std::env::temp_dir().join(format!("flint_test_{unique}.txt"));
         let path_str = file_path.to_string_lossy().into_owned();
 
         let written = write_file_text(

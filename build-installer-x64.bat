@@ -4,7 +4,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
 echo ============================================================
-echo   NotepadPeak - Build Windows 64-bit Installer (.exe)
+echo   Flint - Build Windows 64-bit Installer (.exe)
 echo ============================================================
 echo.
 
@@ -53,7 +53,7 @@ if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 set "FOUND_EXE="
 for %%F in ("%NSIS_DIR%\*-setup.exe") do (
     set "FOUND_EXE=%%~fF"
-    copy /Y "%%~fF" "%OUT_DIR%\NotepadPeak-x64-setup.exe" >nul
+    copy /Y "%%~fF" "%OUT_DIR%\Flint-x64-setup.exe" >nul
 )
 
 if not defined FOUND_EXE (
@@ -66,7 +66,7 @@ echo.
 echo ============================================================
 echo   BUILD SUCCESSFUL (64-bit Windows Installer)
 echo   NSIS Output : !FOUND_EXE!
-echo   Copied To   : %OUT_DIR%\NotepadPeak-x64-setup.exe
+echo   Copied To   : %OUT_DIR%\Flint-x64-setup.exe
 echo ============================================================
 goto :done
 

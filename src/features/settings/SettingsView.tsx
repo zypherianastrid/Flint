@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
+import pkg from '../../../package.json';
 import {
-  ACCENT_SWATCHES,
   DEFAULT_SETTINGS,
   type LanguageCode,
 } from '../../core/config';
@@ -15,13 +15,16 @@ import {
   resolveEffectiveBindings,
 } from '../../core/keybindings';
 import { useTheme } from '../../themes';
+import { toVscodeThemeOverride, useExtensionStore } from '../../stores/extensionStore';
+import { useExtHostStore } from '../../stores/extHostStore';
+import { useLspStore } from '../../stores/lspStore';
 import { useSettingsStore, type SettingsSectionId } from '../../stores/settingsStore';
 import {
-  AccentSwatchPicker,
   Badge,
   BrandLogo,
   Button,
   EmptyState,
+  Icon,
   IconButton,
   Kbd,
   Modal,
@@ -34,30 +37,56 @@ import {
   Switch,
   TextField,
   type AnimationSpeed,
+  type IconName,
   type ThemeId,
 } from '../../ui';
 import styles from './SettingsView.module.css';
 
 export interface SettingsViewProps {
   onOpenConfigFile: (kind: 'settings' | 'keybindings') => void;
+  onOpenExtensionStore?: () => void;
   onClose?: () => void;
 }
 
-const SECTIONS: readonly { id: SettingsSectionId; labelKey: string }[] = [
-  { id: 'appearance', labelKey: 'settings.sections.appearance' },
-  { id: 'editor', labelKey: 'settings.sections.editor' },
-  { id: 'keybindings', labelKey: 'settings.sections.keybindings' },
-  { id: 'files', labelKey: 'settings.sections.files' },
-  { id: 'search', labelKey: 'settings.sections.search' },
-  { id: 'terminal', labelKey: 'settings.sections.terminal' },
-  { id: 'plugins', labelKey: 'settings.sections.plugins' },
-  { id: 'about', labelKey: 'settings.sections.about' },
+const SECTIONS: readonly { id: SettingsSectionId; labelKey: string; icon: IconName }[] = [
+  { id: 'appearance', labelKey: 'settings.sections.appearance', icon: 'sun' },
+  { id: 'editor', labelKey: 'settings.sections.editor', icon: 'code' },
+  { id: 'keybindings', labelKey: 'settings.sections.keybindings', icon: 'command' },
+  { id: 'files', labelKey: 'settings.sections.files', icon: 'folder' },
+  { id: 'search', labelKey: 'settings.sections.search', icon: 'search' },
+  { id: 'terminal', labelKey: 'settings.sections.terminal', icon: 'terminal' },
+  { id: 'plugins', labelKey: 'settings.sections.plugins', icon: 'columns' },
+  { id: 'about', labelKey: 'settings.sections.about', icon: 'info' },
 ];
 
-/** Settings & Keybindings editor matching Settings.dc.html with zero native form controls. */
-export function SettingsView({ onOpenConfigFile, onClose }: SettingsViewProps) {
+/** Settings & Keybindings editor matching flint_settings_preferences_dark. */
+export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }: SettingsViewProps) {
   const { t } = useTranslation();
-  const { setTheme, setAccent, setAnimationSpeed, setReduceAnimations } = useTheme();
+  const {
+    resolvedTheme,
+    extensionTheme,
+    setExtensionTheme,
+    setTheme,
+    setAnimationSpeed,
+    setReduceAnimations,
+  } = useTheme();
+  const {
+    installed: installedExtensions,
+    setActiveVscodeThemeId,
+  } = useExtensionStore();
+  const { servers: lspServers, detectServers, startServer, stopServer } = useLspStore();
+  const {
+    status: extHostStatus,
+    refreshStatus: refreshExtHost,
+    ensureStarted: startExtHost,
+    stopHost: stopExtHost,
+    activateExtensions,
+  } = useExtHostStore();
+
+  useEffect(() => {
+    void detectServers();
+    void refreshExtHost();
+  }, [detectServers, refreshExtHost]);
   const {
     settings,
     keybindingOverrides,
@@ -102,11 +131,6 @@ export function SettingsView({ onOpenConfigFile, onClose }: SettingsViewProps) {
     updateSettings({ theme: next });
   };
 
-  const handleAccentChange = (hex: string) => {
-    setAccent(hex);
-    updateSettings({ accentColor: hex });
-  };
-
   const handleAnimationSpeed = (val: string) => {
     const next = val as AnimationSpeed;
     setAnimationSpeed(next);
@@ -118,36 +142,107 @@ export function SettingsView({ onOpenConfigFile, onClose }: SettingsViewProps) {
     updateSettings({ reduceAnimations: reduce });
   };
 
+  const installedThemes = useMemo(
+    () => installedExtensions.filter((e) => e.enabled).flatMap((e) => e.themes),
+    [installedExtensions],
+  );
+
   const renderSection = () => {
     if (activeSection === 'appearance') {
+      const polarityCards: readonly { id: ThemeId; label: string; hex: string; cls: string }[] = [
+        { id: 'dark', label: t('settings.appearance.themeDark'), hex: '#141415', cls: 'cardDark' },
+        { id: 'light', label: t('settings.appearance.themeLight'), hex: '#FAFAFA', cls: 'cardLight' },
+        { id: 'amoled', label: t('settings.appearance.themeAmoled'), hex: '#000000', cls: 'cardAmoled' },
+      ];
       return (
         <>
-          <div className={styles.settingRow}>
-            <div>
-              <div className={styles.settingLabel}>{t('settings.appearance.theme')}</div>
-              <div className={styles.settingDesc}>{t('settings.appearance.themeDesc')}</div>
+          <div className={styles.themeCardsBlock}>
+            <div className={styles.settingBlockHeader}>
+              <div>
+                <div className={styles.settingLabel}>{t('settings.appearance.theme')}</div>
+                <div className={styles.settingDesc}>{t('settings.appearance.themeDesc')}</div>
+              </div>
+              {extensionTheme ? (
+                <Button
+                  size="sm"
+                  onPress={() => {
+                    setExtensionTheme(null);
+                    setActiveVscodeThemeId(null);
+                  }}
+                >
+                  Reset VS Code theme ({extensionTheme.label})
+                </Button>
+              ) : null}
             </div>
-            <RadioGroup
-              label={t('settings.appearance.theme')}
-              variant="segmented"
-              value={settings.theme}
-              onChange={handleThemeChange}
-              options={[
-                { value: 'dark', label: t('settings.appearance.themeDark') },
-                { value: 'light', label: t('settings.appearance.themeLight') },
-                { value: 'amoled', label: t('settings.appearance.themeAmoled') },
-              ]}
-            />
+            <div
+              role="radiogroup"
+              aria-label={t('settings.appearance.theme')}
+              className={styles.themeCardGrid}
+            >
+              {polarityCards.map((card) => {
+                const checked = !extensionTheme && settings.theme === card.id;
+                return (
+                  <div
+                    key={card.id}
+                    role="radio"
+                    tabIndex={0}
+                    aria-label={card.label}
+                    aria-checked={checked}
+                    className={clsx(styles.themeCard, checked && styles.themeCardActive)}
+                    onClick={() => {
+                      setExtensionTheme(null);
+                      setActiveVscodeThemeId(null);
+                      handleThemeChange(card.id);
+                    }}
+                    onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setExtensionTheme(null);
+                        setActiveVscodeThemeId(null);
+                        handleThemeChange(card.id);
+                      }
+                    }}
+                  >
+                    <div className={clsx(styles.themeMiniPreview, styles[card.cls])}>
+                      <span className={styles.themeMiniSidebar} />
+                      <span className={styles.themeMiniLines}>
+                        <span />
+                        <span className={styles.themeMiniEmber} />
+                      </span>
+                    </div>
+                    <div className={styles.themeCardFooter}>
+                      <span>{card.label}</span>
+                      <span className={styles.themeCardHex}>{card.hex}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className={styles.settingRow}>
-            <div className={styles.settingLabel}>{t('settings.appearance.accentColor')}</div>
-            <AccentSwatchPicker
-              options={ACCENT_SWATCHES.map((hex) => ({ value: hex }))}
-              value={settings.accentColor}
-              onChange={handleAccentChange}
-            />
-          </div>
+          {installedThemes.length > 0 ? (
+            <div className={styles.settingRow}>
+              <div>
+                <div className={styles.settingLabel}>VS Code Color Theme (.vsix)</div>
+                <div className={styles.settingDesc}>Apply colors extracted from installed Extension Store themes</div>
+              </div>
+              <div className={styles.permList}>
+                {installedThemes.map((vt) => (
+                  <Button
+                    key={vt.id}
+                    size="sm"
+                    variant={extensionTheme?.id === vt.id ? 'primary' : 'default'}
+                    onPress={() => {
+                      setExtensionTheme(toVscodeThemeOverride(vt));
+                      setActiveVscodeThemeId(vt.id);
+                    }}
+                  >
+                    {vt.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className={styles.settingRow}>
             <div className={styles.settingLabel}>{t('settings.appearance.fontSize')}</div>
@@ -496,11 +591,18 @@ export function SettingsView({ onOpenConfigFile, onClose }: SettingsViewProps) {
               <div className={styles.settingLabel}>{t('settings.plugins.enable')}</div>
               <div className={styles.settingDesc}>{t('settings.plugins.enableDesc')}</div>
             </div>
-            <Switch
-              ariaLabel={t('settings.plugins.enable')}
-              isSelected={settings.pluginsEnabled}
-              onChange={(pluginsEnabled) => updateSettings({ pluginsEnabled })}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              {onOpenExtensionStore ? (
+                <Button size="sm" leftIcon="extension" onPress={onOpenExtensionStore}>
+                  Extension Store
+                </Button>
+              ) : null}
+              <Switch
+                ariaLabel={t('settings.plugins.enable')}
+                isSelected={settings.pluginsEnabled}
+                onChange={(pluginsEnabled) => updateSettings({ pluginsEnabled })}
+              />
+            </div>
           </div>
           {BUILTIN_PLUGINS.map((plugin) => (
             <div key={plugin.id} className={styles.settingRow}>
@@ -518,6 +620,96 @@ export function SettingsView({ onOpenConfigFile, onClose }: SettingsViewProps) {
               </div>
             </div>
           ))}
+          {installedExtensions.map((ext) => (
+            <div key={ext.id} className={styles.settingRow}>
+              <div>
+                <div className={styles.settingLabel}>
+                  {ext.display_name}{' '}
+                  <span className={styles.versionTag}>v{ext.version} · {ext.compatibility}</span>
+                </div>
+                <div className={styles.settingDesc}>{ext.description}</div>
+              </div>
+              <div className={styles.permList}>
+                {ext.permissions.map((perm) => (
+                  <Badge key={perm}>{perm}</Badge>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className={styles.settingRow}>
+            <div>
+              <div className={styles.settingLabel}>Native Language Servers (LSP · No Electron)</div>
+              <div className={styles.settingDesc}>
+                Detects rust-analyzer, typescript-language-server, pyright, gopls, and clangd in PATH or installed .vsix bundles
+              </div>
+            </div>
+            <Button size="sm" leftIcon="refresh" onPress={() => void detectServers()}>
+              Rescan
+            </Button>
+          </div>
+          <div className={styles.settingRow}>
+            <div>
+              <div className={styles.settingLabel}>
+                VS Code Extension Host (Node Sidecar · No Electron)
+              </div>
+              <div className={styles.settingDesc}>
+                {extHostStatus.running
+                  ? `${extHostStatus.runtime_name} running · ${extHostStatus.activated_ids.length} active · ${extHostStatus.registered_commands.length} commands`
+                  : extHostStatus.available
+                    ? `${extHostStatus.runtime_name} detected (${extHostStatus.runtime_path}) · Ready to run .vsix JS extensions`
+                    : 'Node.js runtime not found in PATH'}
+              </div>
+            </div>
+            <div className={styles.permList}>
+              <Badge tone={extHostStatus.running ? 'accent' : extHostStatus.available ? 'success' : 'default'}>
+                {extHostStatus.running ? 'Running' : extHostStatus.available ? 'Ready' : 'Missing Node'}
+              </Badge>
+              {extHostStatus.available ? (
+                <Button
+                  size="sm"
+                  onPress={() => {
+                    if (extHostStatus.running) {
+                      void stopExtHost();
+                    } else {
+                      void startExtHost(null).then((ok) => {
+                        if (ok) void activateExtensions(installedExtensions, null);
+                      });
+                    }
+                  }}
+                >
+                  {extHostStatus.running ? 'Stop Host' : 'Start Host'}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          {lspServers.map((srv) => (
+            <div key={srv.language_id} className={styles.settingRow}>
+              <div>
+                <div className={styles.settingLabel}>
+                  {srv.server_name}{' '}
+                  <span className={styles.versionTag}>{srv.language_id}</span>
+                </div>
+                <div className={styles.settingDesc}>{srv.command} · {srv.source}</div>
+              </div>
+              <div className={styles.permList}>
+                <Badge tone={srv.running ? 'accent' : srv.available ? 'success' : 'default'}>
+                  {srv.running ? 'Running' : srv.available ? 'Available' : 'Not in PATH'}
+                </Badge>
+                {srv.available ? (
+                  <Button
+                    size="sm"
+                    onPress={() =>
+                      srv.running
+                        ? void stopServer(srv.language_id)
+                        : void startServer(srv.language_id, null)
+                    }
+                  >
+                    {srv.running ? 'Stop' : 'Start'}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ))}
         </>
       );
     }
@@ -526,13 +718,18 @@ export function SettingsView({ onOpenConfigFile, onClose }: SettingsViewProps) {
       <>
         <div className={styles.settingRow}>
           <div className={styles.aboutBrand}>
-            <BrandLogo size={38} decorative={false} label="NotepadPeak logo" />
+            <BrandLogo
+              size={38}
+              decorative={false}
+              label="Flint logo"
+              variant={resolvedTheme === 'dark' ? 'dark' : 'light'}
+            />
             <div>
-              <div className={styles.settingLabel}>NotepadPeak</div>
+              <div className={styles.settingLabel}>Flint</div>
               <div className={styles.settingDesc}>{t('settings.about.stack')}</div>
             </div>
           </div>
-          <Badge tone="accent">v0.1.0</Badge>
+          <Badge tone="accent">{`v${pkg.version}`}</Badge>
         </div>
         <div className={styles.settingRow}>
           <div>
@@ -575,7 +772,8 @@ export function SettingsView({ onOpenConfigFile, onClose }: SettingsViewProps) {
                 }
               }}
             >
-              {t(sec.labelKey)}
+              <Icon name={sec.icon} size={16} />
+              <span>{t(sec.labelKey)}</span>
             </div>
           );
         })}

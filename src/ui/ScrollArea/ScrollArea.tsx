@@ -16,7 +16,7 @@ export function ScrollArea({ children, className, style }: ScrollAreaProps) {
       defer
       options={{
         scrollbars: {
-          theme: 'os-theme-notepadpeak',
+          theme: 'os-theme-flint',
           autoHide: 'leave',
           autoHideDelay: 350,
         },

@@ -1,4 +1,4 @@
-import { Badge, IconButton, Menu, Popover, Tabs, type TabItem } from '../../ui';
+import { IconButton, Menu, Popover, Tabs, type TabItem } from '../../ui';
 import type { DocumentTab } from '../../stores/editorStore';
 import styles from './TabBar.module.css';
 
@@ -93,7 +93,9 @@ export function TabBar({
               />
             }
           />
-          <Badge>{tabs.length}</Badge>
+          <span className={styles.tabCount} aria-label={`${tabs.length} open tab(s)`}>
+            {tabs.length}
+          </span>
         </div>
       ) : null}
     </div>

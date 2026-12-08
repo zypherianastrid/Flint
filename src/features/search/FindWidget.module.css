@@ -3,16 +3,16 @@
   position: absolute;
   top: 12px;
   right: 16px;
-  max-width: calc(100% - 28px);
+  max-width: calc(100% - 32px);
   z-index: var(--z-floating);
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-radius: var(--r-xl);
   background: var(--rs);
   border: 1px solid var(--bd-strong);
   box-shadow: var(--sh-float);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .row {
@@ -23,14 +23,15 @@
 }
 
 .inputBox {
-  width: 170px;
-  height: 26px;
+  width: 176px;
+  height: 28px;
   padding: 0 8px;
   border-radius: var(--r-md);
   background: var(--bg);
   border: 1px solid var(--ac);
   display: flex;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .inputBoxSecondary {
@@ -43,15 +44,48 @@
 
 .count {
   color: var(--mu);
-  font-size: var(--text-md);
-  min-width: 54px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
   text-align: center;
   white-space: nowrap;
 }
 
 .chipBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-md);
+  background: var(--el);
+  border: 1px solid var(--bd);
+  color: var(--tx-sec);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
   user-select: none;
+  box-sizing: border-box;
+  transition:
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.chipBtn:hover {
+  background: var(--hv);
+  border-color: var(--bd-strong);
+  color: var(--tx-strong);
+}
+
+.chipBtnActive {
+  background: var(--hv);
+  border-color: var(--ac);
+  color: var(--hv-text);
 }
 
 .errorText {

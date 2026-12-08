@@ -3,7 +3,7 @@ import { EditorState, Text } from '@codemirror/state';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import { Chunk, MergeView, unifiedMergeView } from '@codemirror/merge';
 import { useTheme } from '../../themes';
-import { buildNotepadPeakCmTheme } from '../editor/cmTheme';
+import { buildFlintCmTheme } from '../editor/cmTheme';
 import { Badge, IconButton, RadioGroup } from '../../ui';
 import styles from './DiffViewer.module.css';
 
@@ -45,7 +45,7 @@ export function DiffViewer({
       lineNumbers(),
       EditorState.readOnly.of(true),
       EditorView.editable.of(false),
-      buildNotepadPeakCmTheme(fontSize, resolvedTheme !== 'light'),
+      buildFlintCmTheme(fontSize, resolvedTheme !== 'light'),
     ];
 
     if (mode === 'side_by_side') {

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { commands, type FileEncoding, type LineEnding } from '../ipc';
 import { isTauriRuntime } from '../ipc/fileService';
 
-const SESSION_STORAGE_KEY = 'notepadpeak:session:v1';
+const SESSION_STORAGE_KEY = 'flint:session:v1';
 let memorySessionSnapshot: string | null = null;
 
 export const SessionTabSchema = z.object({
@@ -55,7 +55,11 @@ export type SessionTabSnapshot = z.infer<typeof SessionTabSchema> & {
 export type SessionSnapshot = z.infer<typeof SessionSnapshotSchema>;
 
 export async function saveSessionSnapshot(snapshot: SessionSnapshot): Promise<void> {
+  if (snapshot.tabs.length === 0 && memorySessionSnapshot === null) {
+    // Nothing substantive to persist
+  }
   const payload = JSON.stringify(snapshot);
+  if (payload === memorySessionSnapshot) return;
   memorySessionSnapshot = payload;
   if (isTauriRuntime()) {
     await commands.saveSessionState(payload);

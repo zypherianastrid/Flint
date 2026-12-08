@@ -6,6 +6,7 @@ pub mod state;
 
 use state::AppState;
 use tauri::{Emitter, Manager};
+use tauri_plugin_window_state::StateFlags;
 use tauri_specta::{collect_commands, Builder};
 use tracing_subscriber::{fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
@@ -16,7 +17,7 @@ fn init_tracing(app: &tauri::AppHandle) {
         .or_else(|| app.path().app_log_dir().ok());
     if let Some(log_dir) = log_dir_opt {
         if std::fs::create_dir_all(&log_dir).is_ok() {
-            let file_appender = tracing_appender::rolling::daily(&log_dir, "notepadpeak.log");
+            let file_appender = tracing_appender::rolling::daily(&log_dir, "flint.log");
             let _ = tracing_subscriber::registry()
                 .with(filter)
                 .with(fmt::layer().with_ansi(false).with_writer(file_appender))
@@ -36,6 +37,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new().commands(collect_commands![
         commands::get_app_info,
         commands::get_startup_paths,
+        commands::get_system_accent_color,
         commands::fs::read_file_text,
         commands::fs::read_huge_file_chunk,
         commands::fs::write_file_text,
@@ -62,6 +64,29 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
         commands::terminal::terminal_write,
         commands::terminal::terminal_resize,
         commands::terminal::terminal_kill,
+        commands::extensions::search_vscode_extensions,
+        commands::extensions::get_vscode_extension_detail,
+        commands::extensions::install_vscode_extension,
+        commands::extensions::list_installed_extensions,
+        commands::extensions::set_extension_enabled,
+        commands::extensions::uninstall_extension,
+        commands::extensions::install_flint_manifest_extension,
+        commands::lsp::lsp_detect_servers,
+        commands::lsp::lsp_start,
+        commands::lsp::lsp_notify_document,
+        commands::lsp::lsp_request_completion,
+        commands::lsp::lsp_request_hover,
+        commands::lsp::lsp_request_definition,
+        commands::lsp::lsp_request_format,
+        commands::lsp::lsp_stop,
+        commands::ext_host::ext_host_status,
+        commands::ext_host::ext_host_start,
+        commands::ext_host::ext_host_activate_extension,
+        commands::ext_host::ext_host_execute_command,
+        commands::ext_host::ext_host_sync_document,
+        commands::ext_host::ext_host_request_completions,
+        commands::ext_host::ext_host_request_format,
+        commands::ext_host::ext_host_stop,
         e2e::is_e2e_mode,
         e2e::get_e2e_dialog_override
     ])
@@ -87,11 +112,15 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build());
 
     if !e2e::is_e2e_active() {
-        tauri_builder = tauri_builder.plugin(tauri_plugin_window_state::Builder::default().build());
+        // Restore geometry/maximized state without forcing the window visible before React paints.
+        tauri_builder = tauri_builder.plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::all() - StateFlags::VISIBLE)
+                .build(),
+        );
     }
 
     tauri_builder
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             // [OPTIMASI-#2] Forward CLI file arguments when focusing an existing instance.
             let files = commands::collect_cli_file_paths(args);
@@ -115,11 +144,11 @@ pub fn run() {
                 app.state::<AppState>().set_startup_paths(startup_files);
             }
             builder.mount_events(app);
-            tracing::info!("NotepadPeak initialized");
+            tracing::info!("Flint initialized");
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running NotepadPeak");
+        .expect("error while running Flint");
 }
 
 #[cfg(test)]
@@ -128,7 +157,7 @@ mod tests {
 
     #[test]
     fn specta_exports_typescript_without_bigint_error() {
-        let tmp = std::env::temp_dir().join(format!("notepadpeak_specta_{}.ts", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("flint_specta_{}.ts", std::process::id()));
         let res = specta_builder().export(specta_typescript::Typescript::default(), &tmp);
         let _ = std::fs::remove_file(&tmp);
         assert!(res.is_ok(), "Specta export failed: {:?}", res.err());

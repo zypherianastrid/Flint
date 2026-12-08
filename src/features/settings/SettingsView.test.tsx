@@ -30,8 +30,8 @@ describe('SettingsView', () => {
     await user.click(screen.getByRole('radio', { name: 'Light' }));
     expect(useSettingsStore.getState().settings.theme).toBe('light');
 
-    await user.click(screen.getByRole('button', { name: 'Accent #9AD69E' }));
-    expect(useSettingsStore.getState().settings.accentColor).toBe('#9AD69E');
+    // Accent picker is removed in favor of a single adaptive Windows accent color
+    expect(screen.queryByRole('button', { name: /Accent #/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Open settings.json' }));
     expect(onOpenConfigFile).toHaveBeenCalledWith('settings');
@@ -102,5 +102,15 @@ describe('SettingsView', () => {
     expect(screen.getByRole('textbox', { name: 'Keluarga huruf' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Atur ulang bawaan' }));
     expect(await screen.findByRole('dialog', { name: 'Atur ulang pengaturan ke bawaan?' })).toBeInTheDocument();
+  });
+
+  it('displays current v0.2.0 version badge in About settings tab', () => {
+    useSettingsStore.getState().setActiveSection('about');
+    render(
+      <ThemeProvider>
+        <SettingsView onOpenConfigFile={vi.fn()} onClose={vi.fn()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText('v0.2.0')).toBeInTheDocument();
   });
 });

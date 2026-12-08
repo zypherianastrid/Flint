@@ -4,6 +4,7 @@ import { FloatingPortal } from '@floating-ui/react';
 import { motion } from 'motion/react';
 import { fuzzyFilter } from '../../core/fuzzy';
 import { Kbd } from '../Kbd/Kbd';
+import { FileIcon } from '../FileIcon/FileIcon';
 import { Presence, useMotionSettings } from '../motion';
 import { MOTION_TOKENS } from '../tokens';
 import { TextInputPrimitive } from '../TextField/TextInputPrimitive';
@@ -15,6 +16,7 @@ export interface CommandPaletteItem {
   subtitle?: string;
   group: string;
   shortcut?: string;
+  filename?: string;
   keywords?: readonly string[];
   onSelect: () => void;
 }
@@ -143,7 +145,7 @@ export function CommandPalette({
             <Command shouldFilter={false} value={selectedValue} onValueChange={setSelectedValue}>
               <div className={styles.inputRow}>
                 <span className={styles.promptGlyph} aria-hidden="true">
-                  ›
+                  &gt;
                 </span>
                 {/* [OPTIMASI-#6] Autofocus command query + ArrowUp/ArrowDown keyboard navigation */}
                 <TextInputPrimitive
@@ -174,6 +176,21 @@ export function CommandPalette({
                   }}
                   onEscape={onClose}
                 />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className={styles.escBadgeBtn}
+                  onClick={onClose}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onClose();
+                    }
+                  }}
+                  aria-label="Close palette"
+                >
+                  <Kbd size="sm">Esc</Kbd>
+                </div>
               </div>
 
               <div tabIndex={0} className={styles.listScroll} aria-label="Command list">
@@ -197,6 +214,7 @@ export function CommandPalette({
                           }}
                         >
                           <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                            {item.filename ? <FileIcon filename={item.filename} size={14} /> : null}
                             <span>{item.title}</span>
                             {item.subtitle ? (
                               <span
@@ -212,11 +230,7 @@ export function CommandPalette({
                               </span>
                             ) : null}
                           </span>
-                          {item.shortcut ? (
-                            <Kbd>{item.shortcut}</Kbd>
-                          ) : (
-                            <Kbd>—</Kbd>
-                          )}
+                          {item.shortcut ? <Kbd>{item.shortcut}</Kbd> : null}
                         </Command.Item>
                       ))}
                     </Command.Group>

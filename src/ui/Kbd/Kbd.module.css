@@ -6,10 +6,12 @@
   padding: 0 7px;
   border-radius: var(--r-sm);
   background: var(--kbd-bg);
+  border: 1px solid var(--bd);
   color: var(--tx-sec);
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
   user-select: none;

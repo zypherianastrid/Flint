@@ -68,7 +68,7 @@ def main() -> int:
             page.get_by_role("menuitem", name="Toggle Markdown Preview").click()
             preview = page.get_by_role("region", name="Markdown preview")
             preview.wait_for(state="visible")
-            preview.get_by_role("heading", name="NotepadPeak").wait_for(state="visible")
+            preview.get_by_role("heading", name="Flint").wait_for(state="visible")
             assert_zero_native_elements(page, "phase6 markdown preview")
 
             # 2. Toggle Integrated Terminal and run a command
@@ -77,7 +77,7 @@ def main() -> int:
             term_region.wait_for(state="visible")
             term_host = page.get_by_test_id("terminal-host")
             term_host.click()
-            page.keyboard.type("echo hello-notepadpeak\r")
+            page.keyboard.type("echo hello-flint\r")
             page.wait_for_timeout(200)
             assert_zero_native_elements(page, "phase6 markdown + terminal", allow_xterm_proxy=True)
             page.screenshot(path=os.path.join(artifact_dir, "phase6-markdown-terminal.png"))

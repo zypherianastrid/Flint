@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flint — Command Palette</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#16A34A',
+        'warning': '#D97706',
+        'light-primary': '#171717',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2F2F31',
+        'light-on-primary-container': '#F4F4F5',
+        'light-secondary': '#525252',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4E4E7',
+        'light-on-secondary-container': '#171717',
+        'light-tertiary': '#92400E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#171717',
+        'light-surface': '#FAFAFA',
+        'light-surface-dim': '#E4E4E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#ECECEE',
+        'light-surface-container-high': '#E4E4E7',
+        'light-surface-container-highest': '#D4D4D8',
+        'light-on-surface': '#171717',
+        'light-surface-variant': '#E4E4E7',
+        'light-on-surface-variant': '#525252',
+        'light-outline': '#737373',
+        'light-outline-variant': '#E4E4E7',
+        'light-inverse-surface': '#171717',
+        'light-inverse-on-surface': '#FAFAFA',
+        'light-inverse-primary': '#EDEDED',
+        'dark-primary': '#EDEDED',
+        'dark-on-primary': '#141415',
+        'dark-primary-container': '#2A2A2D',
+        'dark-on-primary-container': '#EDEDED',
+        'dark-secondary': '#A1A1A6',
+        'dark-on-secondary': '#141415',
+        'dark-secondary-container': '#232325',
+        'dark-on-secondary-container': '#EDEDED',
+        'dark-tertiary': '#F59E0B',
+        'dark-on-tertiary': '#141415',
+        'dark-tertiary-container': '#3B280E',
+        'dark-on-tertiary-container': '#FCD34D',
+        'dark-error': '#E5484D',
+        'dark-on-error': '#181818',
+        'dark-error-container': '#3B181A',
+        'dark-on-error-container': '#FCA5A5',
+        'dark-background': '#141415',
+        'dark-on-background': '#EDEDED',
+        'dark-surface': '#141415',
+        'dark-surface-dim': '#0F0F10',
+        'dark-surface-bright': '#232325',
+        'dark-surface-container-lowest': '#0F0F10',
+        'dark-surface-container-low': '#141415',
+        'dark-surface-container': '#19191B',
+        'dark-surface-container-high': '#232325',
+        'dark-surface-container-highest': '#2C2C2F',
+        'dark-on-surface': '#EDEDED',
+        'dark-surface-variant': '#232325',
+        'dark-on-surface-variant': '#A1A1A6',
+        'dark-outline': '#85858B',
+        'dark-outline-variant': '#27272A',
+        'dark-inverse-surface': '#EDEDED',
+        'dark-inverse-on-surface': '#141415',
+        'dark-inverse-primary': '#171717',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] relative flex flex-col bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Background Editor Chrome (Quiet Context) -->
+    <header class="flex items-center justify-between px-gutter-md py-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCJBEYXycQVo6pqzeNJg7-sPl7YLiqzzNWt2ztYccXNT54rqlMPWgEMnZ7bSOHHScSYsOTFS4IB55PYcxhq1NnLjIFSB9Vz56MxtzCP6IMy0g149lhRB6LCLcxDWMov8AEVlsrjuBFHPnZavcsIjgEGodkOQCt1m-mkfFGYn9MlDaruL0NIN49cQC99GvxseWZSJNsdDwJAEEAuDgxJSW44b8GHDfVbSURoxMqiBcPptvlszQ" alt="Flint icon" class="w-5 h-5 rounded-sm object-cover shrink-0">
+        <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Flint</span>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">flint-editor</span>
+      </div>
+      <div class="w-80 h-7 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"></div>
+      <div class="w-24 h-7"></div>
+    </header>
+
+    <div class="flex-1 grid grid-cols-[48px_256px_1fr] bg-light-surface dark:bg-dark-surface">
+      <div class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant"></div>
+      <div class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="h-4 w-24 rounded-sm bg-light-surface-container dark:bg-dark-surface-container"></div>
+        <div class="h-4 w-36 rounded-sm bg-light-surface-container dark:bg-dark-surface-container"></div>
+        <div class="h-4 w-32 rounded-sm bg-light-surface-container dark:bg-dark-surface-container"></div>
+      </div>
+      <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-gutter-lg font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <p>import { create } from &#39;zustand&#39;;</p>
+        <p>import { immer } from &#39;zustand/middleware/immer&#39;;</p>
+      </div>
+    </div>
+
+    <!-- Centered Command Palette Overlay -->
+    <div role="dialog" aria-modal="true" aria-label="Command palette" class="absolute inset-x-0 top-16 flex justify-center px-gutter-md z-20">
+      <div class="w-full max-w-2xl rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-lg overflow-hidden">
+        <!-- Command Input -->
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high">
+          <span class="font-mono text-mono-md text-accent" aria-hidden="true">&gt;</span>
+          <input type="text" value="split" aria-label="Run command" class="flex-1 bg-transparent border-none p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:ring-0 focus:outline-none">
+          <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Esc</kbd>
+        </div>
+
+        <!-- Command Groups -->
+        <div class="p-gutter-sm flex flex-col gap-gutter-md">
+          <!-- Recent -->
+          <section class="flex flex-col gap-0.5">
+            <span class="px-gutter-sm py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Recent</span>
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">vertical_split</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">View: Split editor right</span>
+              </span>
+              <span class="flex items-center gap-1">
+                <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Ctrl+\</kbd>
+              </span>
+            </button>
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">horizontal_split</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">View: Split editor down</span>
+              </span>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+K \</kbd>
+            </button>
+          </section>
+
+          <!-- Workspace & Tools -->
+          <section class="flex flex-col gap-0.5">
+            <span class="px-gutter-sm py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Workspace</span>
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_search</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Search: Find in workspace (Ripgrep)</span>
+              </span>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+Shift+F</kbd>
+            </button>
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">memory</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">File: Reopen active buffer in Hex Viewer</span>
+              </span>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+Alt+H</kbd>
+            </button>
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">difference</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Git: Compare active file with HEAD</span>
+              </span>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+K D</kbd>
+            </button>
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">palette</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Preferences: Switch color theme</span>
+              </span>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+K T</kbd>
+            </button>
+          </section>
+        </div>
+
+        <!-- Keyboard Hint Footer -->
+        <div class="flex items-center justify-between px-gutter-md py-gutter-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <div class="flex items-center gap-gutter-md">
+            <span>↑↓ Navigate</span>
+            <span>↵ Run command</span>
+          </div>
+          <span>6 commands</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+</body></html>

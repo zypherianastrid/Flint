@@ -4,6 +4,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use portable_pty::{Child, MasterPty};
+use crate::commands::ext_host::ExtHostSession;
+use crate::commands::lsp::LspProcessSession;
 
 /// Holds an active workspace filesystem watcher handle until stopped or replaced.
 pub struct ActiveWatcher(pub Box<dyn std::any::Any + Send + Sync>);
@@ -23,6 +25,8 @@ pub struct AppState {
     watcher: Mutex<Option<ActiveWatcher>>,
     startup_paths: Mutex<Vec<String>>,
     pub pty_sessions: Mutex<HashMap<String, PtySession>>,
+    pub lsp_sessions: Mutex<HashMap<String, Arc<LspProcessSession>>>,
+    pub ext_host: Mutex<Option<Arc<ExtHostSession>>>,
 }
 
 impl std::fmt::Debug for AppState {

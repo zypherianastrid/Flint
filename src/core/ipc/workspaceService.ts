@@ -3,7 +3,7 @@ import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import { commands, type DiffSummary, type WorkspaceChangeEvent, type WorkspaceEntry } from './bindings';
 import { isTauriRuntime, resolveE2eDialog } from './fileService';
 
-const SAMPLE_ROOT = 'notepadpeak';
+const SAMPLE_ROOT = 'flint';
 
 interface VirtualEntry {
   path: string;
@@ -38,7 +38,7 @@ const virtualWorkspaceEntries: VirtualEntry[] = [
     name: 'README.md',
     is_dir: false,
     depth: 1,
-    content: '# NotepadPeak\nMinimalist desktop text/code editor.\n',
+    content: '# Flint\nMinimalist desktop text/code editor.\n',
   },
 ];
 

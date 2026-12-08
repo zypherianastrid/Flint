@@ -9,6 +9,8 @@ export const commands = {
 	getAppInfo: (options?: InvokeOptions) => __TAURI_INVOKE<AppInfo>("get_app_info", undefined, options),
 	/**  Returns any file paths supplied on the command line at cold launch (draining once read). */
 	getStartupPaths: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("get_startup_paths", undefined, options),
+	/**  Reads the live OS accent color (on Windows, wallpaper-adaptive DWM accent) as `#RRGGBB`. */
+	getSystemAccentColor: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("get_system_accent_color", undefined, options),
 	readFileText: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<FileReadResult>("read_file_text", { path }, options),
 	readHugeFileChunk: (path: string, offset: number | null, maxBytes: number, options?: InvokeOptions) => __TAURI_INVOKE<HugeChunkResult>("read_huge_file_chunk", { path, offset, maxBytes }, options),
 	writeFileText: (path: string, content: string, encoding: FileEncoding, eol: LineEnding, options?: InvokeOptions) => __TAURI_INVOKE<number | null>("write_file_text", { path, content, encoding, eol }, options),
@@ -78,7 +80,7 @@ export type BinaryChunkResult = {
 	total_bytes: number | null,
 };
 
-/**  Configuration file identifier managed under NotepadPeak's config directory. */
+/**  Configuration file identifier managed under Flint's config directory. */
 export type ConfigFileKind = "settings" | "keybindings";
 
 /**  Result returned when reading a config JSON file. */

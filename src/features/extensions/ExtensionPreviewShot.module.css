@@ -1,0 +1,158 @@
+.shotFrame {
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd);
+  background: var(--bg-lowest, var(--bg));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+}
+
+.shotCard {
+  margin-top: 10px;
+}
+
+.shotDetail {
+  width: 100%;
+}
+
+.shotTitlebar {
+  height: 24px;
+  padding: 0 8px;
+  background: var(--rs);
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--tx-sec);
+}
+
+.shotTitleLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shotBadge {
+  padding: 1px 5px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd);
+  font-size: 9px;
+  color: var(--tx-sec);
+  flex-shrink: 0;
+}
+
+.shotSplitBody {
+  display: flex;
+  min-height: 62px;
+}
+
+.shotMiniSidebar {
+  width: 44px;
+  border-right: 1px solid var(--bd);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.miniBar {
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.75;
+}
+
+.shotCode {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ln {
+  display: inline-block;
+  width: 16px;
+  opacity: 0.5;
+  user-select: none;
+}
+
+.mutedLine {
+  color: var(--mu);
+}
+
+.codeAccent {
+  color: var(--ember, var(--ac));
+}
+
+.codeTx {
+  color: var(--tx);
+}
+
+.codeSec {
+  color: var(--tx-sec);
+}
+
+.blameTag {
+  color: var(--mu);
+  font-size: 10px;
+}
+
+.diffAddLine {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--tx);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+.diffDelLine {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--tx-sec);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+.hoverPopup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd-strong);
+  background: var(--pn);
+  color: var(--tx);
+  font-size: 10px;
+  width: fit-content;
+}
+
+.popupBadge {
+  color: var(--ember, var(--ac));
+  font-weight: 600;
+}
+
+.diagLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tx-sec);
+  font-size: 10px;
+}
+
+.emberDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--ember, var(--ac));
+  display: inline-block;
+}

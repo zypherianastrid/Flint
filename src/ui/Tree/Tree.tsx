@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
 import { Icon } from '../Icon/Icon';
+import { FileIcon } from '../FileIcon/FileIcon';
 import styles from './Tree.module.css';
 
 export interface TreeNode {
@@ -123,7 +124,7 @@ export function Tree({
               tabIndex={isSelected || vRow.index === 0 ? 0 : -1}
               className={clsx(styles.row, isSelected && styles.rowSelected)}
               style={{
-                paddingLeft: 8 + row.depth * 18,
+                paddingLeft: 8 + row.depth * 16,
                 transform: `translateY(${vRow.start}px)`,
               }}
               onClick={() => handleRowActivate(row)}
@@ -141,19 +142,29 @@ export function Tree({
               }}
             >
               {row.node.kind === 'folder' ? (
-                <span className={clsx(styles.chevron, row.isExpanded && styles.chevronOpen)}>
-                  <Icon name="chevron-right" size={12} />
-                </span>
+                <>
+                  <span className={clsx(styles.chevron, row.isExpanded && styles.chevronOpen)}>
+                    <Icon name="chevron-right" size={12} />
+                  </span>
+                  <span className={styles.fileIconWrap}>
+                    <Icon name={row.isExpanded ? 'folder-open' : 'folder'} size={14} />
+                  </span>
+                </>
               ) : (
-                <span
-                  className={styles.dot}
-                  style={{ background: row.node.accentDot ?? 'var(--mu)' }}
-                  aria-hidden="true"
-                />
+                <span className={styles.fileIconWrap}>
+                  <FileIcon filename={row.node.name} size={14} />
+                </span>
               )}
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
                 {row.node.name}
               </span>
+              {row.node.kind === 'file' && row.node.accentDot ? (
+                <span
+                  className={styles.dot}
+                  style={{ background: row.node.accentDot }}
+                  aria-hidden="true"
+                />
+              ) : null}
             </div>
           );
         })}

@@ -243,7 +243,10 @@ export function detectLanguageId(fileName: string, content: string): string {
     return normalizeLanguageId(byFile.name);
   }
 
-  const firstLine = content.split(/\r?\n/, 1)[0]?.trim() ?? '';
+  // Only inspect the leading 4 KB slice so huge buffers never trigger full-string scans/JSON parses.
+  const head = content.length > 4096 ? content.slice(0, 4096) : content;
+  const nlIdx = head.search(/\r?\n/);
+  const firstLine = (nlIdx === -1 ? head : head.slice(0, nlIdx)).trim();
   if (firstLine.startsWith('#!')) {
     if (/python/i.test(firstLine)) return 'python';
     if (/\b(bash|sh|zsh|fish)\b/i.test(firstLine)) return 'shell';
@@ -257,8 +260,8 @@ export function detectLanguageId(fileName: string, content: string): string {
   if (firstLine.startsWith('<?php')) return 'php';
   if (firstLine.startsWith('<!doctype html') || firstLine.startsWith('<html')) return 'html';
 
-  // Content heuristic only for extensionless / untitled generic buffers
-  if (!ext || ext === 'tmp') {
+  // Content heuristic only for extensionless / untitled generic buffers up to 256 KB
+  if ((!ext || ext === 'tmp') && content.length <= 262_144) {
     const trimmed = content.trim();
     if (
       (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
@@ -340,6 +343,68 @@ export function getLanguageDisplayName(id: string): string {
     (d) => normalizeLanguageId(d.name) === normalized || d.alias.some((a) => normalizeLanguageId(a) === normalized),
   );
   return match ? match.name : normalized.toUpperCase();
+}
+
+const LANGUAGE_DEFAULT_EXTENSION: Record<string, string> = {
+  plaintext: 'txt',
+  markdown: 'md',
+  json: 'json',
+  html: 'html',
+  css: 'css',
+  scss: 'scss',
+  less: 'less',
+  sass: 'sass',
+  javascript: 'js',
+  jsx: 'jsx',
+  typescript: 'ts',
+  tsx: 'tsx',
+  vue: 'vue',
+  php: 'php',
+  python: 'py',
+  rust: 'rs',
+  go: 'go',
+  java: 'java',
+  c: 'c',
+  cpp: 'cpp',
+  'c#': 'cs',
+  kotlin: 'kt',
+  swift: 'swift',
+  dart: 'dart',
+  ruby: 'rb',
+  sql: 'sql',
+  shell: 'sh',
+  powershell: 'ps1',
+  xml: 'xml',
+  yaml: 'yaml',
+  toml: 'toml',
+  'properties files': 'properties',
+  dockerfile: 'dockerfile',
+  spreadsheet: 'csv',
+};
+
+export function getDefaultExtensionForLanguage(id: string): string {
+  const normalized = normalizeLanguageId(id);
+  const direct = LANGUAGE_DEFAULT_EXTENSION[normalized];
+  if (direct) return direct;
+  const match = languages.find(
+    (d) => normalizeLanguageId(d.name) === normalized || d.alias.some((a) => normalizeLanguageId(a) === normalized),
+  );
+  const candidate = match?.extensions.find((ext) => /^[a-z0-9]+$/.test(ext)) ?? match?.extensions[0];
+  return candidate ? candidate.replace(/^\./, '').toLowerCase() : 'txt';
+}
+
+export function replaceFilenameExtensionForLanguage(filename: string, languageId: string): string {
+  const normalized = normalizeLanguageId(languageId);
+  const nextExt = getDefaultExtensionForLanguage(normalized);
+  if (!nextExt) return filename;
+  if (normalized === 'dockerfile' && filename.toLowerCase() === 'dockerfile') {
+    return filename;
+  }
+  const lastDot = filename.lastIndexOf('.');
+  if (lastDot > 0) {
+    return `${filename.slice(0, lastDot)}.${nextExt}`;
+  }
+  return `${filename}.${nextExt}`;
 }
 
 /** Lazy-loads the CodeMirror 6 language extension for 140+ languages. */

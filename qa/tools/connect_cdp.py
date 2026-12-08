@@ -73,7 +73,7 @@ def connect_cdp(
     cdp_url: str = "http://localhost:9222",
     timeout_s: float = 30.0,
 ) -> tuple[Browser, Page]:
-    """Connects to WebView2 CDP, selects the NotepadPeak page, and verifies __TAURI_INTERNALS__."""
+    """Connects to WebView2 CDP, selects the Flint page, and verifies __TAURI_INTERNALS__."""
     _wait_for_cdp(cdp_url, timeout_s=timeout_s)
     browser = playwright.chromium.connect_over_cdp(cdp_url)
 
@@ -110,7 +110,7 @@ def connect_cdp(
         else:
             raise RuntimeError("FATAL: No pages available in WebView2 CDP contexts.")
 
-    target_page.wait_for_selector('[data-testid="notepadpeak-shell"]', timeout=20000)
+    target_page.wait_for_selector('[data-testid="flint-shell"]', timeout=20000)
     return browser, target_page
 
 
@@ -192,7 +192,7 @@ def launch_tauri_app(
         if extra_args:
             cmd.extend(["--", *extra_args])
     elif mode == "release":
-        exe_path = ROOT_DIR / "src-tauri" / "target" / "release" / ("notepadpeak.exe" if os.name == "nt" else "notepadpeak")
+        exe_path = ROOT_DIR / "src-tauri" / "target" / "release" / ("flint.exe" if os.name == "nt" else "flint")
         if not exe_path.exists():
             raise FileNotFoundError(f"Release binary not found at {exe_path}. Run `pnpm tauri build` first.")
         cmd = [str(exe_path), *(extra_args or [])]

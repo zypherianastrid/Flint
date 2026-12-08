@@ -46,7 +46,7 @@ def main() -> None:
             page.on("console", lambda msg: errors.append(f"console.{msg.type}: {msg.text}") if msg.type == "error" else None)
 
             page.goto(URL, wait_until="networkidle")
-            page.wait_for_selector('[data-testid="notepadpeak-shell"]', timeout=15000)
+            page.wait_for_selector('[data-testid="flint-shell"]', timeout=15000)
 
             # Close initial tab to show WelcomeView with 44px BrandLogo
             page.keyboard.press("Control+w")
@@ -65,7 +65,7 @@ def main() -> None:
             page.wait_for_selector('[aria-label="Settings"]', timeout=5000)
             page.get_by_role("button", name="About").click()
             page.wait_for_timeout(200)
-            assert page.get_by_role("img", name="NotepadPeak logo").is_visible()
+            assert page.get_by_role("img", name="Flint logo").is_visible()
             page.screenshot(path=str(ARTIFACTS / "logo-settings-about.png"))
 
             assert not errors, f"Errors observed: {errors}"

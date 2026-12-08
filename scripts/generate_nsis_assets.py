@@ -1,4 +1,4 @@
-"""Generate NotepadPeak Windows ICO (with DIB BMP frames) and NSIS BMP branding assets."""
+"""Generate Flint Windows ICO (with DIB BMP frames) and NSIS BMP branding assets."""
 
 from __future__ import annotations
 
@@ -222,19 +222,19 @@ def render_assets() -> None:
 
         ICO_OUT.write_bytes(build_ico(ico_frames))
 
-        # 2. NSIS Header BMP (150x57) — dark obsidian branded banner strip
+        # 2. NSIS Header BMP (150x57) — dark obsidian Flint banner strip
         header_page = browser.new_page(viewport={"width": 150, "height": 57}, device_scale_factor=1)
         header_html = f"""<!doctype html>
 <html>
   <body style="margin:0;padding:0;width:150px;height:57px;overflow:hidden;
-    background:linear-gradient(135deg,#0B0E15 0%,#141C2E 58%,#1A2540 100%);
+    background:linear-gradient(135deg,#0B0D11 0%,#14181F 60%,#1C212A 100%);
     font-family:'Segoe UI',system-ui,sans-serif;display:flex;align-items:center;
     justify-content:flex-end;padding-right:12px;box-sizing:border-box;
-    border-bottom:1px solid #2A3858;">
+    border-bottom:1px solid #2A303B;">
     <div style="display:flex;align-items:center;gap:8px;">
       <div style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;">
-        <span style="color:#E8EEFF;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">NotepadPeak</span>
-        <span style="color:#8EA7E8;font-size:8.5px;font-weight:500;">Installer</span>
+        <span style="color:#E6E8EB;font-size:11.5px;font-weight:700;letter-spacing:0.2px;">Flint</span>
+        <span style="color:#E89342;font-size:8.5px;font-weight:500;">Installer</span>
       </div>
       <div style="width:34px;height:34px;flex-shrink:0;">{make_svg_scaled(svg_markup, 34)}</div>
     </div>
@@ -251,22 +251,22 @@ def render_assets() -> None:
         sidebar_html = f"""<!doctype html>
 <html>
   <body style="margin:0;padding:0;width:164px;height:314px;overflow:hidden;
-    background:radial-gradient(circle at 50% 34%, #202D4B 0%, #101624 58%, #0A0D13 100%);
+    background:radial-gradient(circle at 50% 34%, #1F242D 0%, #12151B 58%, #0B0D11 100%);
     font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;
     align-items:center;justify-content:space-between;padding:28px 14px 24px;box-sizing:border-box;
-    border-right:1px solid #263352;">
+    border-right:1px solid #282E38;">
     <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:26px;">
-      <div style="width:84px;height:84px;filter:drop-shadow(0 8px 18px rgba(124,156,255,0.28));">
+      <div style="width:84px;height:84px;">
         {make_svg_scaled(svg_markup, 84)}
       </div>
       <div style="text-align:center;">
-        <div style="color:#F3F6FF;font-size:15px;font-weight:700;letter-spacing:0.3px;">NotepadPeak</div>
-        <div style="color:#8BA4E8;font-size:10px;font-weight:500;margin-top:4px;">Code &amp; Text Studio</div>
+        <div style="color:#F3F5F7;font-size:15px;font-weight:700;letter-spacing:0.3px;">Flint</div>
+        <div style="color:#9AA3B2;font-size:10px;font-weight:500;margin-top:4px;">Code &amp; Text Studio</div>
       </div>
     </div>
     <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;">
-      <div style="width:52px;height:2px;border-radius:2px;background:linear-gradient(90deg,#7C9CFF,#9AD69E);"></div>
-      <div style="color:#7A89A8;font-size:9px;letter-spacing:0.6px;text-transform:uppercase;">Fast · Calm · Powerful</div>
+      <div style="width:44px;height:2px;border-radius:2px;background:#E89342;"></div>
+      <div style="color:#7A8394;font-size:9px;letter-spacing:0.6px;text-transform:uppercase;">Fast · Calm · Sharp</div>
     </div>
   </body>
 </html>"""

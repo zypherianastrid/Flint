@@ -588,7 +588,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("notepadpeak_search_{unique}"));
+        let dir = std::env::temp_dir().join(format!("flint_search_{unique}"));
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join(".gitignore"), "ignored.txt\n").unwrap();
         fs::write(dir.join("a.ts"), "let alpha = 1;\nlet Alpha = 2;").unwrap();

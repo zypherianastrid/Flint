@@ -29,7 +29,7 @@ export interface PluginExecutionError {
 
 export const BUILTIN_PLUGINS: readonly PluginManifest[] = [
   {
-    id: 'notepadpeak.word-stats',
+    id: 'flint.word-stats',
     name: 'Word Count & Reading Time',
     version: '1.0.0',
     description: 'Counts words, characters, lines, and estimated reading time in an isolated worker.',
@@ -51,7 +51,7 @@ export const BUILTIN_PLUGINS: readonly PluginManifest[] = [
     `,
   },
   {
-    id: 'notepadpeak.reverse-lines',
+    id: 'flint.reverse-lines',
     name: 'Line Reverser',
     version: '1.0.0',
     description: 'Reverses line ordering cleanly inside a sandboxed Web Worker.',
@@ -78,7 +78,7 @@ function runBuiltInFallback(
   commandId: string,
   text: string,
 ): PluginExecutionResult | PluginExecutionError {
-  if (pluginId === 'notepadpeak.word-stats' && commandId === 'countWords') {
+  if (pluginId === 'flint.word-stats' && commandId === 'countWords') {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     const lines = text.length ? text.split('\n').length : 0;
     const mins = Math.max(1, Math.ceil(words / 200));
@@ -88,7 +88,7 @@ function runBuiltInFallback(
       toastDescription: `${words} words · ${lines} lines · ~${mins} min read`,
     };
   }
-  if (pluginId === 'notepadpeak.reverse-lines' && commandId === 'reverseLines') {
+  if (pluginId === 'flint.reverse-lines' && commandId === 'reverseLines') {
     return {
       ok: true,
       toastTitle: 'Lines Reversed',
@@ -99,9 +99,9 @@ function runBuiltInFallback(
   return { ok: false, error: `Command ${commandId} not found in ${pluginId}` };
 }
 
-/** Runs a Zod-validated plugin inside a sandboxed Web Worker (network APIs shadowed). */
-export async function executePluginCommand(
-  pluginId: string,
+/** Runs a Zod-validated plugin manifest inside a sandboxed Web Worker (network APIs shadowed). */
+export async function executeExtensionWorker(
+  manifest: unknown,
   commandId: string,
   text: string,
   pluginsEnabled = true,
@@ -109,17 +109,16 @@ export async function executePluginCommand(
   if (!pluginsEnabled) {
     return { ok: false, error: 'Plugins are disabled in Settings.' };
   }
-  const raw = BUILTIN_PLUGINS.find((p) => p.id === pluginId);
-  if (!raw) {
-    return { ok: false, error: `Plugin not installed: ${pluginId}` };
-  }
-  const validated = parsePluginManifest(raw);
+  const validated = parsePluginManifest(manifest);
   if (!validated.ok) {
     return { ok: false, error: validated.error };
   }
 
   if (typeof Worker === 'undefined' || typeof URL.createObjectURL !== 'function') {
-    return runBuiltInFallback(pluginId, commandId, text);
+    const builtin = runBuiltInFallback(validated.data.id, commandId, text);
+    return builtin.ok
+      ? builtin
+      : { ok: false, error: builtin.error || 'Web Worker sandbox unavailable in this runtime' };
   }
 
   const sandboxScript = `
@@ -190,4 +189,22 @@ export async function executePluginCommand(
 
     worker.postMessage({ commandId, text });
   });
+}
+
+/** Runs a built-in or custom plugin inside the Web Worker sandbox by id or manifest. */
+export async function executePluginCommand(
+  pluginId: string,
+  commandId: string,
+  text: string,
+  pluginsEnabled = true,
+  customManifest?: PluginManifest,
+): Promise<PluginExecutionResult | PluginExecutionError> {
+  if (!pluginsEnabled) {
+    return { ok: false, error: 'Plugins are disabled in Settings.' };
+  }
+  const raw = customManifest ?? BUILTIN_PLUGINS.find((p) => p.id === pluginId);
+  if (!raw) {
+    return { ok: false, error: `Plugin not installed: ${pluginId}` };
+  }
+  return executeExtensionWorker(raw, commandId, text, pluginsEnabled);
 }

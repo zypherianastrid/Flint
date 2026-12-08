@@ -21,7 +21,7 @@ class RustLogTail:
         if self.e2e_data_dir is not None:
             logs_dir = self.e2e_data_dir / "logs"
             if logs_dir.exists():
-                for p in sorted(logs_dir.glob("notepadpeak.log*")):
+                for p in sorted(logs_dir.glob("flint.log*")):
                     chunks.append(p.read_text(encoding="utf-8", errors="replace"))
         return "\n".join(chunks)
 

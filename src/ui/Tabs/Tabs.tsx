@@ -16,6 +16,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { motion } from 'motion/react';
 import clsx from 'clsx';
 import { IconButton } from '../IconButton/IconButton';
+import { FileIcon } from '../FileIcon/FileIcon';
 import { MOTION_TOKENS } from '../tokens';
 import { useMotionSettings } from '../motion';
 import styles from './Tabs.module.css';
@@ -121,6 +122,7 @@ function SortableTab({
             ◆
           </span>
         ) : null}
+        <FileIcon filename={item.title} size={14} />
         <span>{item.title}</span>
         {item.isDirty ? <span className={styles.dirtyDot} aria-label="Unsaved changes" /> : null}
       </div>

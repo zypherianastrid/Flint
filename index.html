@@ -4,11 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
+    <link rel="stylesheet" href="/startup.css" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <title>NotepadPeak</title>
+    <title>Flint</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="flint-boot-shell" aria-hidden="true">
+        <div class="flint-boot-titlebar"></div>
+        <div class="flint-boot-workspace">
+          <div class="flint-boot-rail"></div>
+          <div class="flint-boot-sidebar"></div>
+          <div class="flint-boot-editor"></div>
+        </div>
+        <div class="flint-boot-statusbar"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

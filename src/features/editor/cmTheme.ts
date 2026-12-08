@@ -3,13 +3,27 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
 import type { Extension } from '@codemirror/state';
 
-/** CodeMirror 6 theme bound dynamically to NotepadPeak CSS design tokens. */
-export function buildNotepadPeakCmTheme(fontSizePx: number, isDark: boolean): Extension[] {
+const flintHighlightStyle = HighlightStyle.define([
+  { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--syn-k)' },
+  { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--syn-s)' },
+  { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: 'var(--syn-f)' },
+  { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: 'var(--syn-c)', fontStyle: 'italic' },
+  { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--syn-n)' },
+  { tag: [t.typeName, t.className, t.namespace, t.tagName], color: 'var(--syn-t)' },
+  { tag: [t.variableName, t.propertyName], color: 'var(--tx)' },
+  { tag: [t.punctuation, t.bracket, t.operator], color: 'var(--tx-sec)' },
+  { tag: t.heading, color: 'var(--ac)', fontWeight: '600' },
+]);
+
+export const flintSyntaxHighlighting: Extension = syntaxHighlighting(flintHighlightStyle);
+
+/** CodeMirror 6 theme bound dynamically to Flint CSS design tokens. */
+export function buildFlintCmTheme(fontSizePx: number, isDark: boolean): Extension[] {
   const editorTheme = EditorView.theme(
     {
       '&': {
         height: '100%',
-        backgroundColor: 'var(--bg)',
+        backgroundColor: 'var(--bg-lowest)',
         color: 'var(--tx)',
         fontFamily: 'var(--font-mono)',
         fontSize: `${fontSizePx}px`,
@@ -20,22 +34,22 @@ export function buildNotepadPeakCmTheme(fontSizePx: number, isDark: boolean): Ex
         overflow: 'auto',
       },
       '.cm-content': {
-        caretColor: 'var(--ac)',
+        caretColor: 'var(--ember)',
         paddingTop: '12px',
         paddingBottom: '48px',
       },
       '.cm-cursor, .cm-dropCursor': {
-        borderLeftColor: 'var(--ac)',
+        borderLeftColor: 'var(--ember)',
         borderLeftWidth: '2px',
       },
       '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
-        backgroundColor: 'var(--ac-soft)',
+        backgroundColor: 'var(--sel-bg, var(--ac-soft))',
       },
       '.cm-activeLine': {
         backgroundColor: 'var(--line-active)',
       },
       '.cm-gutters': {
-        backgroundColor: 'var(--bg)',
+        backgroundColor: 'var(--bg-lowest)',
         color: 'var(--tx-gutter)',
         border: 'none',
         paddingLeft: '6px',
@@ -45,6 +59,7 @@ export function buildNotepadPeakCmTheme(fontSizePx: number, isDark: boolean): Ex
         minWidth: '40px',
         paddingRight: '12px',
         textAlign: 'right',
+        fontVariantNumeric: 'tabular-nums',
       },
       '.cm-activeLineGutter': {
         backgroundColor: 'var(--line-active)',
@@ -65,7 +80,10 @@ export function buildNotepadPeakCmTheme(fontSizePx: number, isDark: boolean): Ex
       },
       '.cm-minimap-gutter': {
         borderLeft: '1px solid var(--bd)',
-        backgroundColor: 'var(--bg)',
+        backgroundColor: 'var(--bg-lowest)',
+        paddingLeft: '4px',
+        paddingRight: '4px',
+        opacity: '1',
       },
       '.cm-panels': {
         backgroundColor: 'var(--pn)',
@@ -79,17 +97,5 @@ export function buildNotepadPeakCmTheme(fontSizePx: number, isDark: boolean): Ex
     { dark: isDark },
   );
 
-  const highlightStyle = HighlightStyle.define([
-    { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--syn-k)' },
-    { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--syn-s)' },
-    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: 'var(--syn-f)' },
-    { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: 'var(--syn-c)', fontStyle: 'italic' },
-    { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--syn-n)' },
-    { tag: [t.typeName, t.className, t.namespace, t.tagName], color: 'var(--syn-t)' },
-    { tag: [t.variableName, t.propertyName], color: 'var(--tx)' },
-    { tag: [t.punctuation, t.bracket, t.operator], color: 'var(--tx-sec)' },
-    { tag: t.heading, color: 'var(--ac)', fontWeight: '600' },
-  ]);
-
-  return [editorTheme, syntaxHighlighting(highlightStyle)];
+  return [editorTheme, flintSyntaxHighlighting];
 }

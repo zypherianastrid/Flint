@@ -1,0 +1,58 @@
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #141415;
+  color: #ededed;
+  overflow: hidden;
+}
+
+.flint-boot-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #141415;
+}
+
+.flint-boot-titlebar {
+  height: 44px;
+  flex-shrink: 0;
+  background-color: #141415;
+  border-bottom: 1px solid #27272a;
+}
+
+.flint-boot-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.flint-boot-rail {
+  width: 48px;
+  flex-shrink: 0;
+  background-color: #141415;
+  border-right: 1px solid #27272a;
+}
+
+.flint-boot-sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  background-color: #141415;
+  border-right: 1px solid #27272a;
+}
+
+.flint-boot-editor {
+  flex: 1;
+  background-color: #0f0f10;
+}
+
+.flint-boot-statusbar {
+  height: 36px;
+  flex-shrink: 0;
+  background-color: #19191b;
+  border-top: 1px solid #27272a;
+}

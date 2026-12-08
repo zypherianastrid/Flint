@@ -56,8 +56,8 @@ def main() -> int:
             page.goto(BASE_URL, wait_until="networkidle")
             page.wait_for_selector('[data-testid="codemirror-editor"]')
 
-            # 1. Workspace Explorer tree shows NOTEPADPEAK workspace and opens README.md
-            page.get_by_text("NOTEPADPEAK", exact=True).wait_for(state="visible")
+            # 1. Workspace Explorer tree shows FLINT workspace and opens README.md
+            page.get_by_text("FLINT", exact=True).wait_for(state="visible")
             page.get_by_text("README.md", exact=True).click()
             page.get_by_role("tab", name="README.md").wait_for(state="visible")
 

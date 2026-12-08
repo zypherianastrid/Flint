@@ -67,7 +67,7 @@ const LANGUAGE_TO_EMMET: Record<string, EmmetKnownSyntax> = {
   pug: EmmetKnownSyntax.pug,
 };
 
-/** Maps a NotepadPeak language ID to an Emmet syntax dialect, or `null` if non-Emmet language. */
+/** Maps a Flint language ID to an Emmet syntax dialect, or `null` if non-Emmet language. */
 export function resolveEmmetSyntax(languageId: string): EmmetKnownSyntax | null {
   const normalized = normalizeLanguageId(languageId);
   return LANGUAGE_TO_EMMET[normalized] ?? null;

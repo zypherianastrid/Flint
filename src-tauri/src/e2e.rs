@@ -29,7 +29,7 @@ pub fn e2e_data_dir() -> Option<PathBuf> {
                 return Some(PathBuf::from(trimmed));
             }
         }
-        Some(std::env::temp_dir().join("notepadpeak-e2e-data"))
+        Some(std::env::temp_dir().join("flint-e2e-data"))
     }
     #[cfg(not(debug_assertions))]
     {
@@ -80,7 +80,7 @@ pub fn resolve_dialog_override(kind: &str) -> Option<String> {
             .parent()
             .map(|p| p.join("qa").join("fixtures"))
             .unwrap_or_else(|| PathBuf::from("qa").join("fixtures"));
-        let data_dir = e2e_data_dir().unwrap_or_else(|| std::env::temp_dir().join("notepadpeak-e2e-data"));
+        let data_dir = e2e_data_dir().unwrap_or_else(|| std::env::temp_dir().join("flint-e2e-data"));
         let _ = std::fs::create_dir_all(&data_dir);
 
         match kind {

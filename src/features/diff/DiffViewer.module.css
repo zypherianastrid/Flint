@@ -8,10 +8,11 @@
 }
 
 .header {
-  height: 38px;
+  height: 36px;
   background: var(--pn);
   border-bottom: 1px solid var(--bd);
-  padding: 0 14px;
+  padding: 4px 12px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -25,6 +26,7 @@
 .changeCount {
   color: var(--mu);
   font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

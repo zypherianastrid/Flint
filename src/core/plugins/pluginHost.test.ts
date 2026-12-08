@@ -13,9 +13,9 @@ describe('Sandboxed Plugin System', () => {
 
   it('executes built-in plugin command safely and respects pluginsEnabled toggle', async () => {
     const res = await executePluginCommand(
-      'notepadpeak.word-stats',
+      'flint.word-stats',
       'countWords',
-      'hello world from notepadpeak',
+      'hello world from flint',
       true,
     );
     expect(res.ok).toBe(true);
@@ -24,7 +24,7 @@ describe('Sandboxed Plugin System', () => {
     }
 
     const disabled = await executePluginCommand(
-      'notepadpeak.word-stats',
+      'flint.word-stats',
       'countWords',
       'hello',
       false,

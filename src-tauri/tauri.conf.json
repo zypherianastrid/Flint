@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NotepadPeak",
-  "version": "0.1.0",
-  "identifier": "com.notepadpeak.editor",
+  "productName": "Flint",
+  "version": "0.2.0",
+  "identifier": "com.flint.editor",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -14,24 +14,27 @@
     "windows": [
       {
         "label": "main",
-        "title": "NotepadPeak",
+        "title": "Flint",
         "width": 1440,
         "height": 900,
         "minWidth": 820,
         "minHeight": 540,
         "decorations": false,
+        "visible": true,
+        "backgroundColor": "#141415",
         "resizable": true,
         "center": true
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost",
+      "dangerousDisableAssetCspModification": ["style-src"]
     }
   },
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "NotepadPeak",
+    "publisher": "Flint",
     "icon": [
       "icons/icon.png",
       "icons/icon.ico"

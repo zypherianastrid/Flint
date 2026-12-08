@@ -5,6 +5,7 @@ import {
   Button,
   Checkbox,
   EmptyState,
+  FileIcon,
   IconButton,
   ProgressBar,
   RadioGroup,
@@ -224,6 +225,7 @@ export function SearchResultsPanel({
                       }}
                     >
                       <span>{group.collapsed ? '▸' : '▾'}</span>
+                      <FileIcon filename={group.displayName} size={14} />
                       <Tooltip content={group.filePath}>
                         <span>
                           {middleTruncatePath(group.displayName, 48)}{' '}

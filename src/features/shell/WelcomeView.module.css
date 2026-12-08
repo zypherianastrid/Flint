@@ -5,68 +5,247 @@
   justify-content: center;
   background: var(--bg);
   padding: var(--sp-6);
+  overflow-y: auto;
 }
 
-.card {
-  width: 420px;
+.container {
+  width: 640px;
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 24px;
 }
 
-.brandRow {
+.heroHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.logoFrame {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-lg);
+  background: var(--pn);
+  border: 1px solid var(--bd);
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
+  justify-content: center;
+}
+
+.stackPill {
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--bd);
+  background: var(--pn);
+  color: var(--tx-sec);
+  font-family: var(--font-mono);
+  font-size: 11px;
 }
 
 .title {
-  font-size: var(--text-3xl);
-  font-weight: 600;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
   color: var(--tx-strong);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .tagline {
-  color: var(--mu);
-}
-
-.shortcutHint {
+  margin: 0;
+  color: var(--tx-sec);
   font-size: var(--text-md);
-  opacity: 0.85;
+  max-width: 460px;
 }
 
 .sectionLabel {
-  margin-top: var(--sp-4);
-  font-size: var(--text-sm);
-  letter-spacing: 0.08em;
-  color: var(--tx-dim);
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--tx-sec);
+}
+
+.polaritySection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.polarityGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .polarityGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.polarityCard {
+  padding: 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--bd);
+  background: var(--pn);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--tx);
+  font: inherit;
+  transition:
+    border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
+    background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.polarityCard:hover {
+  border-color: var(--bd-strong);
+}
+
+.polarityCardSelected {
+  border-color: var(--ember, var(--ac));
+  box-shadow: inset 0 0 0 1px var(--ember, var(--ac));
+}
+
+.previewMock {
+  height: 54px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  display: flex;
+  overflow: hidden;
+}
+
+.previewDark {
+  background: #141415;
+}
+
+.previewLight {
+  background: #FAFAFA;
+}
+
+.previewAmoled {
+  background: #000000;
+}
+
+.previewRail {
+  width: 14px;
+  border-right: 1px solid rgba(128, 128, 128, 0.2);
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.previewBody {
+  flex: 1;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.previewBarWide,
+.previewBarMid,
+.previewBarEmber {
+  height: 5px;
+  border-radius: 3px;
+}
+
+.previewBarWide {
+  width: 72%;
+  background: rgba(161, 161, 166, 0.45);
+}
+
+.previewBarMid {
+  width: 52%;
+  background: rgba(161, 161, 166, 0.3);
+}
+
+.previewBarEmber {
+  width: 28%;
+  background: #D97706;
+}
+
+.polarityMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.polarityTitle {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--tx-strong);
+}
+
+.polarityHex {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--mu);
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.primaryKbd {
+  background: rgba(128, 128, 128, 0.2);
+  border-color: transparent;
+  color: inherit;
+}
+
+.recentSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
 }
 
 .recentList {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
+  gap: 2px;
 }
 
 .recentItem {
   height: 32px;
-  padding: 0 var(--sp-2);
+  padding: 0 10px;
   border-radius: var(--r-md);
+  border: none;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   cursor: pointer;
   color: var(--tx);
+  font: inherit;
+  text-align: left;
   transition: background-color calc(var(--dur-instant) * var(--motion-scale)) var(--ease-standard);
 }
 
 .recentItem:hover {
-  background: var(--line-active);
+  background: var(--hv);
+}
+
+.recentTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .recentFolder {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--mu);
-  font-size: var(--text-md);
+  font-family: var(--font-mono);
+  font-size: 11px;
 }

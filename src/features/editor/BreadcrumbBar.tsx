@@ -44,7 +44,7 @@ export function BreadcrumbBar({
             ) : null}
             {idx === displaySegments.length - 1 ? (
               filePath ? (
-                <Tooltip content={filePath}>
+                <Tooltip content={filePath} placement="bottom">
                   <span className={`${styles.segment} ${styles.fileSegment}`}>
                     <FileIcon filename={seg} size={14} />
                     <span>{middleTruncatePath(seg, 32)}</span>

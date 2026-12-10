@@ -39,6 +39,7 @@ export interface FileReadResult {
   eol: LineEnding;
   size_bytes: number;
   is_huge_file: boolean;
+  is_binary: boolean;
 }
 
 export interface HugeChunkResult {
@@ -304,6 +305,8 @@ export const commands = {
   getStartupPaths: () => invokeResult<string[]>('get_startup_paths'),
   getSystemAccentColor: () => invokeResult<string | null>('get_system_accent_color'),
   readFileText: (path: string) => invokeResult<FileReadResult>('read_file_text', { path }),
+  readFileTextForce: (path: string, forceText: boolean) =>
+    invokeResult<FileReadResult>('read_file_text_force', { path, forceText }),
   readHugeFileChunk: (path: string, offset: number, maxBytes: number) =>
     invokeResult<HugeChunkResult>('read_huge_file_chunk', { path, offset, maxBytes }),
   writeFileText: (path: string, content: string, encoding: FileEncoding, eol: LineEnding) =>
@@ -332,6 +335,8 @@ export const commands = {
     invokeResult<void>('delete_fs_entry', { path }),
   getGitBranch: (path: string) =>
     invokeResult<string | null>('get_git_branch', { path }),
+  getGitHeadContent: (path: string) =>
+    invokeResult<string | null>('get_git_head_content', { path }),
   computeDiffSummary: (left: string, right: string) =>
     invokeResult<DiffSummary>('compute_diff_summary', { left, right }),
   watchWorkspaceStart: (root: string) =>

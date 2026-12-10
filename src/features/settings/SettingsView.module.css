@@ -79,10 +79,37 @@
 
 .content {
   padding: 24px 36px;
-  max-width: 760px;
+  max-width: 960px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.previewBox {
+  margin-top: 10px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--bd);
+  background: var(--pn);
+  overflow: hidden;
+}
+
+.previewHeader {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--mu);
+}
+
+.previewCode {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  color: var(--tx);
+  line-height: 1.55;
+  overflow-x: auto;
 }
 
 .headerRow {

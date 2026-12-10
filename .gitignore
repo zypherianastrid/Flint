@@ -10,6 +10,9 @@ qa/screenshots/
 qa/baseline/
 qa/trace_*.zip
 qa/**/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
 audit-*.png
 
 # Design archive / scratch

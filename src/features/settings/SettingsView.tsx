@@ -42,6 +42,15 @@ import {
 } from '../../ui';
 import styles from './SettingsView.module.css';
 
+const LSP_INSTALL_HINTS: Record<string, string> = {
+  rust: 'rustup component add rust-analyzer',
+  typescript: 'npm i -g typescript-language-server typescript',
+  javascript: 'npm i -g typescript-language-server typescript',
+  python: 'npm i -g pyright',
+  go: 'go install golang.org/x/tools/gopls@latest',
+  cpp: 'winget install LLVM.LLVM',
+};
+
 export interface SettingsViewProps {
   onOpenConfigFile: (kind: 'settings' | 'keybindings') => void;
   onOpenExtensionStore?: () => void;
@@ -133,13 +142,10 @@ export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }
 
   const handleAnimationSpeed = (val: string) => {
     const next = val as AnimationSpeed;
+    const reduce = next === 'off';
     setAnimationSpeed(next);
-    updateSettings({ animationSpeed: next });
-  };
-
-  const handleReduceAnimations = (reduce: boolean) => {
     setReduceAnimations(reduce);
-    updateSettings({ reduceAnimations: reduce });
+    updateSettings({ animationSpeed: next, reduceAnimations: reduce });
   };
 
   const installedThemes = useMemo(
@@ -257,11 +263,14 @@ export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }
           </div>
 
           <div className={styles.settingRow}>
-            <div className={styles.settingLabel}>{t('settings.appearance.animationSpeed')}</div>
+            <div>
+              <div className={styles.settingLabel}>{t('settings.appearance.animationSpeed')}</div>
+              <div className={styles.settingDesc}>{t('settings.appearance.reduceAnimationsDesc')}</div>
+            </div>
             <RadioGroup
               label={t('settings.appearance.animationSpeed')}
               variant="segmented"
-              value={settings.animationSpeed}
+              value={settings.reduceAnimations ? 'off' : settings.animationSpeed}
               onChange={handleAnimationSpeed}
               options={[
                 { value: 'off', label: t('settings.appearance.speedOff') },
@@ -271,16 +280,23 @@ export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }
             />
           </div>
 
-          <div className={styles.settingRow}>
-            <div>
-              <div className={styles.settingLabel}>{t('settings.appearance.reduceAnimations')}</div>
-              <div className={styles.settingDesc}>{t('settings.appearance.reduceAnimationsDesc')}</div>
+          <div className={styles.previewBox} aria-label="Live code preview">
+            <div className={styles.previewHeader}>
+              <span>Preview · {settings.fontFamily}</span>
+              <span>{settings.fontSize}px · {settings.useSpaces ? `Spaces: ${settings.indentSize}` : 'Tabs'}</span>
             </div>
-            <Switch
-              ariaLabel={t('settings.appearance.reduceAnimations')}
-              isSelected={settings.reduceAnimations}
-              onChange={handleReduceAnimations}
-            />
+            <pre
+              className={styles.previewCode}
+              style={{ fontFamily: settings.fontFamily, fontSize: `${settings.fontSize}px` }}
+            >
+              <span style={{ color: 'var(--syn-k)' }}>export async function</span>{' '}
+              <span style={{ color: 'var(--syn-f)' }}>openFile</span>(path: <span style={{ color: 'var(--syn-t)' }}>string</span>) {'{\n'}
+              {`${settings.useSpaces ? ' '.repeat(settings.indentSize) : '\t'}`}
+              <span style={{ color: 'var(--syn-c)' }}>// Guard binary payloads cleanly</span>{'\n'}
+              {`${settings.useSpaces ? ' '.repeat(settings.indentSize) : '\t'}`}
+              <span style={{ color: 'var(--syn-k)' }}>return</span>{' '}
+              <span style={{ color: 'var(--syn-s)' }}>&quot;ready&quot;</span>;{'\n}'}
+            </pre>
           </div>
 
           <div className={styles.settingRow}>
@@ -638,7 +654,7 @@ export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }
           ))}
           <div className={styles.settingRow}>
             <div>
-              <div className={styles.settingLabel}>Native Language Servers (LSP · No Electron)</div>
+              <div className={styles.settingLabel}>Native Language Servers (LSP)</div>
               <div className={styles.settingDesc}>
                 Detects rust-analyzer, typescript-language-server, pyright, gopls, and clangd in PATH or installed .vsix bundles
               </div>
@@ -650,7 +666,7 @@ export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }
           <div className={styles.settingRow}>
             <div>
               <div className={styles.settingLabel}>
-                VS Code Extension Host (Node Sidecar · No Electron)
+                VS Code Extension Host (Node Sidecar)
               </div>
               <div className={styles.settingDesc}>
                 {extHostStatus.running
@@ -705,6 +721,17 @@ export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }
                     }
                   >
                     {srv.running ? 'Stop' : 'Start'}
+                  </Button>
+                ) : LSP_INSTALL_HINTS[srv.language_id] ? (
+                  <Button
+                    size="sm"
+                    leftIcon="copy"
+                    onPress={() => {
+                      const cmd = LSP_INSTALL_HINTS[srv.language_id];
+                      if (cmd) void navigator.clipboard?.writeText(cmd);
+                    }}
+                  >
+                    Copy install cmd
                   </Button>
                 ) : null}
               </div>
@@ -779,6 +806,7 @@ export function SettingsView({ onOpenConfigFile, onOpenExtensionStore, onClose }
         })}
 
         <div className={styles.railFooter}>
+          <div className={styles.versionTag}>{`Flint v${pkg.version}`}</div>
           <Button size="sm" onPress={() => onOpenConfigFile('settings')}>
             {t('settings.openJson')}
           </Button>

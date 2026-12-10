@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.2.0-D97706?style=flat-square" alt="Version v0.2.0" /></a>
+    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.3.0-D97706?style=flat-square" alt="Version v0.3.0" /></a>
     <img src="https://img.shields.io/badge/Tauri-v2-24C8D8?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
     <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -21,19 +21,18 @@
   </p>
 </div>
 
-**Flint** (`v0.2.0`) is a fast, calm, minimalist desktop text and code editor built with **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, and **Rust**. Designed around a Graphite & Ember interface with single-color icons and IBM Plex typography, Flint combines the responsiveness of a lightweight native editor with Open VSX extensions, a native Rust LSP client, and a no-Electron Node.js sidecar extension host.
+**Flint** (`v0.3.0`) is a fast, calm, minimalist desktop text and code editor built with **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, and **Rust**. Designed around a Graphite & Ember interface with single-color icons and IBM Plex typography, Flint combines the responsiveness of a lightweight native editor with Open VSX extensions, a native Rust LSP client, and a no-Electron Node.js sidecar extension host.
 
-> **Download Windows 64-bit Installer:** Grab `Flint-x64-setup.exe` (`v0.2.0`) from the [Releases](https://github.com/zypherianastrid/Flint/releases) page.
+> **Download Windows 64-bit Installer:** Grab `Flint-x64-setup.exe` (`v0.3.0`) from the [Releases](https://github.com/zypherianastrid/Flint/releases) page.
 
 ---
 
-## What's New in v0.2.0
+## What's New in v0.3.0
 
-- **Graphite & Ember UI Redesign**: Rebuilt layout with a 48px Activity Rail, Quick Open header trigger (`Ctrl+P`), monochrome Lucide icons, IBM Plex Sans/Mono typography, and refreshed Welcome onboarding.
-- **Open VSX Extension Store & Visual Previews**: Browse live Open VSX extensions alongside sandboxed Web Worker plugins. Every entry shows a category icon, capability summary, interactive vector preview screenshot, and an aligned 36px search bar + runtime scope filter (`All`, `.vsix`, `Worker`, `Sidecar`).
-- **VS Code `.vsix` Engine (Zero Electron)**: Supports JSONC + UTF-8 BOM parsing, `"include"` theme inheritance, `package.nls.json` localization strings, semantic token colors, multi-variant Light/Dark theme packs, and language-alias snippet expansion.
-- **Native Rust Language Server (LSP) Client**: Auto-detects `rust-analyzer`, `typescript-language-server`, `pyright-langserver`/`pylsp`, `gopls`, and `clangd`, surfacing live CodeMirror diagnostics (`@codemirror/lint`), hover docs, completions, Go to Definition (`F12`), StatusBar counters, and a **Problems** dock tab.
-- **Node.js Sidecar VS Code Extension Host**: Runs real `.vsix` JavaScript extensions via a lightweight `require('vscode')` compatibility shim (`ext_host_shim.cjs`) and sandboxed Webview modals without bundling Electron.
+- **Binary Guard, Atomic Saves & Security Hardening**: Automatic magic-byte/NUL binary detection (`BinaryInterstitial` with **Open in Hex Inspector** / **Open Anyway as Text**), `10 MB` Huge-File read-only threshold, Workspace Trust prompt before Node Extension Host activation, unique temp-file atomic writes (`sync_all` + `rename`), shell/LSP/Node `PATH` hardening, VSIX symlink & zip-bomb guards, DOMPurify + `<iframe sandbox="">` Markdown isolation, hardened CSP, and post-paint window reveal.
+- **4-Level Elevation, Modular Shell & MenuBar**: Decomposed `AppShell` into cohesive components (`TitleBar` with `File / Edit / View / Tools / Help` `MenuBar`, `ActivityBar`, `SidebarContainer` with 200ms debounced Ripgrep search, conditional `BottomDock`, context-aware `ShellStatusBar`, `ModalHost`), calibrated 4-level luminance tokens (`--bg-rail` to `--el`), and CodeMirror gutter/fold/indentation/bracket-depth anchors.
+- **Hex Data Inspector & Diff Source Pickers**: Added a multi-endian **Data Inspector** sidebar (`Int8`–`Float64`, Binary, ASCII, UTF-8), `0x00` null-byte dimming, and `64 KB` pagination in the Hex Viewer; added tab/saved selectors, **Browse file…**, and **Git HEAD** comparison (`git2`) in the Diff Viewer.
+- **Settings, Extension Store & CI Polish**: Added **Live Code Preview** and copyable missing-LSP install commands in Settings (`v0.3.0` in sidebar footer & About tab), unified animation controls, eliminated remaining native HTML form controls across Extension Store (plus manifest SHA-256 display), and added `.github/workflows/ci.yml`.
 
 ---
 
@@ -57,12 +56,12 @@
 
 ### Files, Encodings & Binary Inspection
 - **Multi-Encoding Support**: Auto-detects and converts between `UTF-8`, `UTF-8 with BOM`, `UTF-16 LE`, `UTF-16 BE`, `Windows-1252`, `ISO-8859-1`, `Shift_JIS`, `GBK`, and `Windows-1251`, plus line ending switching (`LF`, `CRLF`, `CR`).
-- **Huge File & Hex Viewer**: Chunked read-only mode for huge files and a built-in **Hex Viewer** with offset, hex byte grid, and ASCII columns for binary files.
+- **Huge File, Binary Guard & Hex Data Inspector**: Safe binary interstitial guard, `10 MB` chunked read-only mode for huge files, and a **Hex Viewer** with `64 KB` pagination, `0x00` dimming, and a Little/Big Endian **Data Inspector** (`Int8`–`Float64`, Binary, ASCII, UTF-8).
 - **Hot Exit & Session Restore**: Automatically preserves open buffers and workspace state across restarts.
 
 ### Workspace, Diff & Integrated Tools
 - **Virtualized File Explorer**: Fast directory tree with live file filtering (`Ctrl+P`), open-buffers list, and OS file-watcher synchronization.
-- **Diff Viewer**: Compare files or unsaved changes in **Side-by-Side** or **Inline** diff modes.
+- **Diff Viewer with Source Picker**: Compare open tabs, saved disk versions, browsed files, or **Git HEAD** (`git2`) in **Side-by-Side** or **Inline** diff modes.
 - **Integrated PTY Terminal**: WebGL-accelerated `xterm.js` terminal backed by Rust `portable-pty` (`powershell.exe` or custom shell profile).
 - **Markdown Live Preview**: Side-by-side GitHub Flavored Markdown (GFM) preview with task lists, tables, and syntax-highlighted code blocks.
 
@@ -80,7 +79,7 @@
 | :---: | :---: |
 | ![Extension Store Dark](docs/screenshots/extension-store-dark.png) | ![Extension Store Light](docs/screenshots/extension-store-light.png) |
 
-| Extension Detail & Preview | Settings (Plugins, LSP & About v0.2.0) |
+| Extension Detail & Preview | Settings (Plugins, LSP & About v0.3.0) |
 | :---: | :---: |
 | ![Extension Detail](docs/screenshots/extension-detail.png) | ![Settings Dark](docs/screenshots/settings-dark.png) |
 
@@ -103,14 +102,15 @@
 
 ```text
 Flint/
+├── .github/workflows/      # CI pipeline (typecheck, vitest, vite build, cargo test)
 ├── docs/screenshots/       # Documentation screenshots
 ├── src/
 │   ├── app/                # Application shell and root entry
 │   ├── ui/                 # Custom Graphite design-system components (React Aria + Motion)
 │   ├── themes/             # Graphite Dark, Light, AMOLED + VS Code .vsix theme override runtime
 │   ├── core/               # Command registry, keybindings, i18n (en/id), plugin host, typed IPC
-│   ├── features/           # Editor, extensions, settings, search, diff, preview, hex, shell, terminal
-│   └── stores/             # Zustand slices (editor, extension, extHost, lsp, search, settings)
+│   ├── features/           # Editor, extensions, settings, search, diff, preview, hex, modular shell, terminal
+│   └── stores/             # Zustand slices (editor, extension, extHost, lsp, search, settings, trust)
 └── src-tauri/
     └── src/
         ├── commands/       # Tauri IPC commands (fs, search, encoding, lsp, extensions, ext_host, terminal)

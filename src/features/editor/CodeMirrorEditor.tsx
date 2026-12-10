@@ -5,6 +5,8 @@ import {
   type DecorationSet,
   EditorView,
   GutterMarker,
+  ViewPlugin,
+  type ViewUpdate,
   crosshairCursor,
   drawSelection,
   dropCursor,
@@ -164,6 +166,50 @@ const searchHighlightsField = StateField.define<DecorationSet>({
   },
   provide: (f) => EditorView.decorations.from(f),
 });
+
+const BRACKET_OPEN = new Set(['(', '[', '{']);
+const BRACKET_CLOSE = new Set([')', ']', '}']);
+const BRACKET_DEPTH_MAX_CHARS = 200_000;
+
+function buildBracketDepthDecorations(view: EditorView): DecorationSet {
+  if (view.state.doc.length > BRACKET_DEPTH_MAX_CHARS) {
+    return Decoration.none;
+  }
+  const builder = new RangeSetBuilder<Decoration>();
+  const stack: number[] = [];
+  for (const range of view.visibleRanges) {
+    const slice = view.state.sliceDoc(range.from, range.to);
+    for (let i = 0; i < slice.length; i += 1) {
+      const ch = slice[i]!;
+      if (BRACKET_OPEN.has(ch)) {
+        const depth = stack.length % 3;
+        stack.push(depth);
+        const pos = range.from + i;
+        builder.add(pos, pos + 1, Decoration.mark({ class: `cm-bracket-depth-${depth}` }));
+      } else if (BRACKET_CLOSE.has(ch)) {
+        const depth = stack.length > 0 ? stack.pop()! : 0;
+        const pos = range.from + i;
+        builder.add(pos, pos + 1, Decoration.mark({ class: `cm-bracket-depth-${depth}` }));
+      }
+    }
+  }
+  return builder.finish();
+}
+
+const bracketDepthPlugin = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = buildBracketDepthDecorations(view);
+    }
+    update(update: ViewUpdate) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = buildBracketDepthDecorations(update.view);
+      }
+    }
+  },
+  { decorations: (v) => v.decorations },
+);
 
 const bookmarksField = StateField.define({
   create() {
@@ -394,12 +440,13 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorHandle, CodeMirrorEditorPro
           highlightActiveLineGutter(),
           highlightSpecialChars(),
           history(),
-          ...(isUltraDoc ? [] : [foldGutter()]),
+          ...(isUltraDoc ? [] : [foldGutter({ openText: '▾', closedText: '▸' })]),
           drawSelection(),
           dropCursor(),
           EditorState.allowMultipleSelections.of(true),
           indentOnInput(),
           bracketMatching(),
+          bracketDepthPlugin,
           closeBrackets(),
           rectangularSelection(),
           crosshairCursor(),

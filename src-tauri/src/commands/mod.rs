@@ -149,7 +149,7 @@ mod tests {
     fn app_info_returns_flint_metadata() {
         let info = get_app_info().expect("get_app_info should succeed");
         assert_eq!(info.name, "Flint");
-        assert_eq!(info.version, "0.2.0");
+        assert_eq!(info.version, "0.3.0");
         assert!(!info.os.is_empty());
         assert!(!info.arch.is_empty());
     }

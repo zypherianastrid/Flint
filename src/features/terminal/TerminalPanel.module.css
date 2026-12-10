@@ -24,6 +24,50 @@
   color: var(--tx-sec);
 }
 
+.headerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.diagnosticBanner {
+  padding: 10px 14px;
+  background: var(--danger-bg);
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.diagnosticText {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--danger-fg);
+  min-width: 0;
+}
+
+.diagnosticTitle {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--tx-strong);
+}
+
+.diagnosticDesc {
+  font-size: var(--text-sm);
+  color: var(--tx-sec);
+  font-family: var(--font-mono);
+}
+
+.diagnosticActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .xtermHost {
   flex: 1;
   min-height: 0;

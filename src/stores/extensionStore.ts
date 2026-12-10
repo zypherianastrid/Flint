@@ -12,7 +12,7 @@ import { isTauriRuntime } from '../core/ipc/fileService';
 import { BUILTIN_PLUGINS } from '../core/plugins';
 import type { VscodeColorThemeOverride } from '../themes';
 
-export type ExtensionCategory = 'all' | 'installed' | 'themes' | 'formatters' | 'git';
+export type ExtensionCategory = 'all' | 'installed' | 'themes' | 'formatters';
 
 export const BUILTIN_SANDBOX_CATALOG: readonly VscodeExtensionSummary[] = [
   {
@@ -94,22 +94,6 @@ export const BUILTIN_SANDBOX_CATALOG: readonly VscodeExtensionSummary[] = [
     categories: ['Programming Languages', 'Linters'],
     compatibility: 'vscode-host-only',
     updated_at: '2026-12-01T00:00:00Z',
-  },
-  {
-    id: 'eamodio.gitlens',
-    namespace: 'eamodio',
-    name: 'gitlens',
-    display_name: 'GitLens — Git supercharged',
-    description: 'Commit blame and Git repository inspector from Open VSX.',
-    version: '15.6.2',
-    download_count: 2350000,
-    verified: true,
-    download_url: '',
-    readme_url: null,
-    icon_url: null,
-    categories: ['SCM Providers', 'Other'],
-    compatibility: 'vscode-host-only',
-    updated_at: '2026-11-28T00:00:00Z',
   },
 ];
 
@@ -425,9 +409,7 @@ export const useExtensionStore = create<ExtensionStoreState>()(
           ? 'Themes'
           : targetCategory === 'formatters'
             ? 'Formatters'
-            : targetCategory === 'git'
-              ? 'SCM Providers'
-              : null;
+            : null;
 
       try {
         let remote: VscodeExtensionSummary[] = [];

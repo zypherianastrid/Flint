@@ -17,6 +17,10 @@ describe('KeybindingEngine & CommandRegistry', () => {
     expect(toTinykeysPattern('Ctrl+K Ctrl+S')).toBe('$mod+KeyK $mod+KeyS');
     expect(toTinykeysPattern('Shift+F9')).toBe('Shift+F9');
     expect(formatShortcutDisplay('Ctrl+Shift+P')).toBe('Ctrl Shift P');
+    expect(formatShortcutDisplay('Alt+ArrowUp')).toBe('Alt ↑');
+    expect(formatShortcutDisplay('Alt+ArrowDown')).toBe('Alt ↓');
+    expect(formatShortcutDisplay('Alt+ArrowLeft')).toBe('Alt ←');
+    expect(formatShortcutDisplay('Alt+ArrowRight')).toBe('Alt →');
   });
 
   it('merges user overrides and detects conflicting shortcuts', () => {

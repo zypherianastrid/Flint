@@ -35,6 +35,14 @@
   color: var(--mu);
 }
 
+.sandboxFrame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  background: var(--bg);
+}
+
 .virtualScroll {
   flex: 1;
   min-height: 0;

@@ -80,16 +80,20 @@ pub struct ExtHostSession {
 
 fn find_node_binary() -> Option<PathBuf> {
     let path_var = std::env::var_os("PATH")?;
+    let cwd = std::env::current_dir().ok();
     let candidates = if cfg!(windows) {
         vec!["node.exe", "node.cmd", "node"]
     } else {
         vec!["node"]
     };
     for dir in std::env::split_paths(&path_var) {
+        if dir.as_os_str().is_empty() || !dir.is_absolute() || cwd.as_deref() == Some(dir.as_path()) {
+            continue;
+        }
         for cand in &candidates {
             let full = dir.join(cand);
             if full.is_file() {
-                return Some(full);
+                return std::fs::canonicalize(&full).ok().or(Some(full));
             }
         }
     }
@@ -99,22 +103,30 @@ fn find_node_binary() -> Option<PathBuf> {
 fn resolve_entry_file(install_dir: &str, main_entry: &str) -> Option<String> {
     let clean = main_entry.trim().trim_start_matches("./").replace('\\', "/");
     let root = Path::new(install_dir);
-    let cand1 = root.join("extension").join(&clean);
-    if cand1.is_file() {
-        return Some(cand1.to_string_lossy().to_string());
+    let canonical_root = std::fs::canonicalize(root).ok()?;
+    let ensure_contained = |cand: PathBuf| -> Option<String> {
+        if !cand.is_file() {
+            return None;
+        }
+        let canon = std::fs::canonicalize(&cand).ok()?;
+        if canon.starts_with(&canonical_root) {
+            Some(canon.to_string_lossy().to_string())
+        } else {
+            None
+        }
+    };
+    if let Some(hit) = ensure_contained(root.join("extension").join(&clean)) {
+        return Some(hit);
     }
-    let cand2 = root.join(&clean);
-    if cand2.is_file() {
-        return Some(cand2.to_string_lossy().to_string());
+    if let Some(hit) = ensure_contained(root.join(&clean)) {
+        return Some(hit);
     }
     if !clean.ends_with(".js") && !clean.ends_with(".cjs") {
-        let cand3 = root.join("extension").join(format!("{clean}.js"));
-        if cand3.is_file() {
-            return Some(cand3.to_string_lossy().to_string());
+        if let Some(hit) = ensure_contained(root.join("extension").join(format!("{clean}.js"))) {
+            return Some(hit);
         }
-        let cand4 = root.join(format!("{clean}.js"));
-        if cand4.is_file() {
-            return Some(cand4.to_string_lossy().to_string());
+        if let Some(hit) = ensure_contained(root.join(format!("{clean}.js"))) {
+            return Some(hit);
         }
     }
     None

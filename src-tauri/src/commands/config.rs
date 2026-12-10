@@ -69,12 +69,7 @@ pub fn write_config_in_dir(
     let _: serde_json::Value = serde_json::from_str(content)?;
     std::fs::create_dir_all(base_dir)?;
     let target = resolve_in_dir(base_dir, kind);
-    let tmp = base_dir.join(format!(".{}.tmp", kind.file_name()));
-    std::fs::write(&tmp, content.as_bytes())?;
-    if target.exists() {
-        std::fs::remove_file(&target)?;
-    }
-    std::fs::rename(&tmp, &target)?;
+    crate::services::workspace::atomic_write_bytes(&target, content.as_bytes())?;
     Ok(target.to_string_lossy().to_string())
 }
 

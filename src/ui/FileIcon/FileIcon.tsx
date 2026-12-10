@@ -28,6 +28,8 @@ export type FileIconKind =
   | 'docker'
   | 'git'
   | 'env'
+  | 'config'
+  | 'lnk'
   | 'lock'
   | 'log'
   | 'binary'
@@ -156,10 +158,13 @@ const EXT_ICON_MAP: Record<string, FileIconKind> = {
   php: 'php',
   rb: 'ruby',
   env: 'env',
-  ini: 'env',
-  conf: 'env',
-  cfg: 'env',
-  properties: 'env',
+  ini: 'config',
+  conf: 'config',
+  cfg: 'config',
+  properties: 'config',
+  lnk: 'lnk',
+  url: 'lnk',
+  desktop: 'lnk',
   dockerfile: 'docker',
   swift: 'c',
   dart: 'typescript',
@@ -168,6 +173,8 @@ const EXT_ICON_MAP: Record<string, FileIconKind> = {
   bin: 'binary',
   exe: 'binary',
   dll: 'binary',
+  sys: 'binary',
+  msi: 'binary',
   so: 'binary',
   dylib: 'binary',
   wasm: 'binary',
@@ -463,6 +470,20 @@ function renderGlyph(kind: FileIconKind): React.ReactNode {
           <circle cx="6" cy="4.8" r="1.4" fill="var(--bg)" stroke="currentColor" strokeWidth="1.25" />
           <circle cx="10.4" cy="8" r="1.4" fill="var(--bg)" stroke="currentColor" strokeWidth="1.25" />
           <circle cx="5.2" cy="11.2" r="1.4" fill="var(--bg)" stroke="currentColor" strokeWidth="1.25" />
+        </>
+      );
+    case 'config':
+      return (
+        <>
+          <rect x="2.4" y="2.6" width="11.2" height="10.8" rx="1.8" stroke="currentColor" strokeWidth="1.3" />
+          <path d="M5 6H11M5 8.5H9.2M5 11H10.6" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+        </>
+      );
+    case 'lnk':
+      return (
+        <>
+          <rect x="2.4" y="2.6" width="11.2" height="10.8" rx="1.8" stroke="currentColor" strokeWidth="1.3" />
+          <path d="M5.4 10.6L10.4 5.6M6.8 5.6H10.4V9.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
         </>
       );
     case 'lock':

@@ -181,8 +181,12 @@
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   white-space: nowrap;
+  user-select: none;
   transition:
     background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
     border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard),
@@ -495,12 +499,23 @@
   border-radius: var(--r-md);
   background: var(--pn);
   border: 1px solid var(--bd);
-  padding: 16px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   transition: border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-standard);
+}
+
+.manifestNotice {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--bd);
+  background: var(--rs);
+  color: var(--tx-sec);
+  font-size: var(--text-sm);
+  line-height: 1.45;
 }
 
 .card:hover {

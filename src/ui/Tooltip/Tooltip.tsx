@@ -33,7 +33,7 @@ export function Tooltip({ content, shortcut, placement = 'bottom', children }: T
     onOpenChange: setOpen,
     placement,
     whileElementsMounted: autoUpdate,
-    middleware: [offset(6), flip(), shift({ padding: 8 })],
+    middleware: [offset(10), flip(), shift({ padding: 8 })],
   });
 
   const hover = useHover(context, { delay: { open: 300, close: 60 } });

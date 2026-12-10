@@ -104,13 +104,13 @@ describe('SettingsView', () => {
     expect(await screen.findByRole('dialog', { name: 'Atur ulang pengaturan ke bawaan?' })).toBeInTheDocument();
   });
 
-  it('displays current v0.2.0 version badge in About settings tab', () => {
+  it('displays current v0.3.0 version badge in About settings tab', () => {
     useSettingsStore.getState().setActiveSection('about');
     render(
       <ThemeProvider>
         <SettingsView onOpenConfigFile={vi.fn()} onClose={vi.fn()} />
       </ThemeProvider>,
     );
-    expect(screen.getByText('v0.2.0')).toBeInTheDocument();
+    expect(screen.getByText('v0.3.0')).toBeInTheDocument();
   });
 });

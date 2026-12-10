@@ -25,6 +25,11 @@ describe('FileIcon', () => {
       ['.gitignore', 'git'],
       ['.env.local', 'env'],
       ['Cargo.lock', 'lock'],
+      ['Launcher.exe', 'binary'],
+      ['core.dll', 'binary'],
+      ['Hydra.lnk', 'lnk'],
+      ['Main.cfg', 'config'],
+      ['app.ini', 'config'],
       ['notes.txt', 'text'],
       ['untitled-1', 'default'],
     ] as const;

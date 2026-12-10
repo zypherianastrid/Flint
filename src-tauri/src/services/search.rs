@@ -284,6 +284,44 @@ struct SearchContext<'a> {
     cancel: &'a AtomicBool,
 }
 
+fn is_known_binary_extension(path: &Path) -> bool {
+    let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
+        return false;
+    };
+    matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "exe"
+            | "dll"
+            | "sys"
+            | "msi"
+            | "bin"
+            | "obj"
+            | "lib"
+            | "a"
+            | "so"
+            | "dylib"
+            | "wasm"
+            | "png"
+            | "jpg"
+            | "jpeg"
+            | "gif"
+            | "webp"
+            | "ico"
+            | "pdf"
+            | "zip"
+            | "gz"
+            | "7z"
+            | "rar"
+            | "tar"
+            | "lnk"
+            | "ttf"
+            | "woff"
+            | "woff2"
+            | "sqlite"
+            | "db"
+    )
+}
+
 fn search_slice(
     ctx: &SearchContext<'_>,
     file_path: &str,
@@ -405,10 +443,12 @@ pub fn execute_search(
                     }
                 }
 
+                if is_known_binary_extension(path) {
+                    continue;
+                }
                 files_scanned += 1;
                 if let Ok(bytes) = fs::read(path) {
-                    // Skip binary files containing NUL bytes
-                    if bytes.iter().take(4096).any(|&b| b == 0) {
+                    if crate::services::workspace::is_binary_bytes(&bytes) {
                         continue;
                     }
                     let path_str = path.to_string_lossy().into_owned();
@@ -503,11 +543,14 @@ pub fn execute_replace_in_files(
     let mut replacements_made = 0u32;
 
     for path in target_paths {
+        if is_known_binary_extension(Path::new(&path)) {
+            continue;
+        }
         let bytes = match fs::read(&path) {
             Ok(b) => b,
             Err(_) => continue,
         };
-        if bytes.iter().take(4096).any(|&b| b == 0) {
+        if crate::services::workspace::is_binary_bytes(&bytes) {
             continue;
         }
         let (decoded, enc) = detect_and_decode(&bytes)?;
@@ -529,7 +572,7 @@ pub fn execute_replace_in_files(
 
         if count_in_file > 0 {
             let out_bytes = encode_text(&replaced, enc, eol)?;
-            fs::write(&path, out_bytes)?;
+            crate::services::workspace::atomic_write_bytes(Path::new(&path), &out_bytes)?;
             files_modified += 1;
             replacements_made += count_in_file;
         }

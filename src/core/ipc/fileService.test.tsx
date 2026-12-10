@@ -45,7 +45,13 @@ describe('Security & Sanitization Guarantees', () => {
       </ThemeProvider>,
     );
 
-    const links = Array.from(container.querySelectorAll('a'));
+    const iframe = container.querySelector('iframe[sandbox=""]');
+    expect(iframe).toBeTruthy();
+    const parsed = new DOMParser().parseFromString(
+      iframe?.getAttribute('srcdoc') ?? '',
+      'text/html',
+    );
+    const links = Array.from(parsed.querySelectorAll('a'));
     expect(links.length).toBe(2);
     expect(links[0]?.getAttribute('href')).toBe('#');
     expect(links[1]?.getAttribute('href')).toBe('https://example.com');

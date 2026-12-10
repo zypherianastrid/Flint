@@ -2,26 +2,16 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { useTranslation } from 'react-i18next';
 import {
-  BrandLogo,
   Button,
   ContextMenu,
-  FileIcon,
   Icon,
   IconButton,
-  Kbd,
   Menu,
-  Modal,
-  NumberField,
   Popover,
-  SearchField,
   Spinner,
   SplitHandle,
   SplitPane,
   SplitPanel,
-  StatusBar,
-  TextField,
-  Tooltip,
-  Tree,
   useToast,
   type MenuEntry,
   type TreeNode,
@@ -50,9 +40,7 @@ import {
 } from '../../core/ipc/workspaceService';
 import {
   commands as ipcCommands,
-  type FileEncoding,
   type HashAlgorithm,
-  type LineEnding,
   type WorkspaceEntry,
 } from '../../core/ipc';
 import {
@@ -63,6 +51,7 @@ import {
   minimizeAppWindow,
   pickAndOpenFile,
   readFileByPath,
+  revealMainWindowAfterPaint,
   saveFileDocument,
   toggleMaximizeAppWindow,
 } from '../../core/ipc/fileService';
@@ -82,31 +71,33 @@ import { useExtHostStore } from '../../stores/extHostStore';
 import { useLspStore } from '../../stores/lspStore';
 import { useSearchStore } from '../../stores/searchStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useTrustStore } from '../../stores/trustStore';
 import { runReplaceInFiles, startStreamingSearch } from '../../core/ipc/searchService';
 import { computeBufferMatches, formatReplacementText, replaceAllInBuffer } from '../search/bufferSearch';
 import { executeExtensionWorker, executePluginCommand } from '../../core/plugins';
 import { middleTruncatePath } from '../../core/text/pathUtils';
+import { BinaryInterstitial } from '../editor/BinaryInterstitial';
 import { BreadcrumbBar } from '../editor/BreadcrumbBar';
+import { formatBytes } from '../editor/formatUtils';
 import type { SymbolCrumb } from '../editor/breadcrumbs';
 import { CodeMirrorEditor, type CodeMirrorHandle } from '../editor/CodeMirrorEditor';
 import {
   getLanguageDisplayName,
-  getPrimaryLanguages,
   replaceFilenameExtensionForLanguage,
 } from '../editor/languages';
 import { TabBar } from '../tabs/TabBar';
+import { ActivityBar } from './ActivityBar';
+import { BottomDock, type BottomTabKind } from './BottomDock';
+import { ModalHost, type FsModalState } from './ModalHost';
+import { ShellStatusBar } from './ShellStatusBar';
+import { SidebarContainer } from './SidebarContainer';
+import { TitleBar } from './TitleBar';
 import { WelcomeView } from './WelcomeView';
 import styles from './AppShell.module.css';
 
 // [OPTIMASI-#5] Lazy-load heavy secondary & overlay panels to shrink initial startup bundle parse time.
-const CommandPalette = lazy(() =>
-  import('../../ui/CommandPalette/CommandPalette').then((m) => ({ default: m.CommandPalette })),
-);
 const FindWidget = lazy(() =>
   import('../search/FindWidget').then((m) => ({ default: m.FindWidget })),
-);
-const SearchResultsPanel = lazy(() =>
-  import('../search/SearchResultsPanel').then((m) => ({ default: m.SearchResultsPanel })),
 );
 const UndoHistoryPanel = lazy(() =>
   import('../editor/UndoHistoryPanel').then((m) => ({ default: m.UndoHistoryPanel })),
@@ -123,32 +114,9 @@ const MarkdownPreview = lazy(() =>
 const HexViewer = lazy(() =>
   import('../hex/HexViewer').then((m) => ({ default: m.HexViewer })),
 );
-const TerminalPanel = lazy(() =>
-  import('../terminal/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
-);
 const ExtensionStoreView = lazy(() =>
   import('../extensions/ExtensionStoreView').then((m) => ({ default: m.ExtensionStoreView })),
 );
-
-const ENCODING_OPTIONS: Array<{ id: FileEncoding; label: string }> = [
-  { id: 'utf8', label: 'UTF-8' },
-  { id: 'utf8_bom', label: 'UTF-8 BOM' },
-  { id: 'utf16_le', label: 'UTF-16 LE' },
-  { id: 'utf16_be', label: 'UTF-16 BE' },
-  { id: 'windows1252', label: 'Windows-1252' },
-  { id: 'iso88591', label: 'ISO-8859-1' },
-  { id: 'shift_jis', label: 'Shift-JIS' },
-  { id: 'gbk', label: 'GBK' },
-  { id: 'windows1251', label: 'Windows-1251' },
-];
-
-const EOL_OPTIONS: LineEnding[] = ['LF', 'CRLF', 'CR'];
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 /** Main Flint desktop shell integrating custom titlebar, tabs, CodeMirror 6, and file I/O. */
 export function AppShell() {
@@ -189,6 +157,7 @@ export function AppShell() {
     recentFiles,
     newTab,
     openDocument,
+    replaceTabContentFromRead,
     setActiveTab,
     setSecondaryTab,
     setSplitMode,
@@ -233,11 +202,7 @@ export function AppShell() {
   const [expandedTreeIds, setExpandedTreeIds] = useState<string[]>(['open-buffers', 'workspace-root']);
   const [gitBranch, setGitBranch] = useState<string>('main');
   const [selectedTreeId, setSelectedTreeId] = useState<string | null>(null);
-  const [fsModal, setFsModal] = useState<{
-    kind: 'new_file' | 'new_folder' | 'rename';
-    basePath: string;
-    value: string;
-  } | null>(null);
+  const [fsModal, setFsModal] = useState<FsModalState>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [quickOpenOpen, setQuickOpenOpen] = useState(false);
   const [symbolBreadcrumbs, setSymbolBreadcrumbs] = useState<SymbolCrumb[]>([]);
@@ -256,11 +221,18 @@ export function AppShell() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [outputOpen, setOutputOpen] = useState(false);
   const [problemsOpen, setProblemsOpen] = useState(false);
-  const [activeBottomTab, setActiveBottomTab] = useState<'terminal' | 'search' | 'output' | 'problems'>('terminal');
+  const [activeBottomTab, setActiveBottomTab] = useState<BottomTabKind>('terminal');
   const [outputLogs, setOutputLogs] = useState<string[]>([
     '[flint] CodeMirror 6 + Ripgrep + Native LSP + Web Worker sandbox ready',
   ]);
   const [markdownPreviewOpen, setMarkdownPreviewOpen] = useState(false);
+
+  const trustedRoots = useTrustStore((s) => s.trustedRoots);
+  const pendingTrustRoot = useTrustStore((s) => s.pendingPromptRoot);
+  const isWorkspaceTrusted = useTrustStore((s) => s.isTrusted);
+  const trustWorkspaceRoot = useTrustStore((s) => s.trustRoot);
+  const clearTrustPrompt = useTrustStore((s) => s.clearPrompt);
+  const requestTrustPrompt = useTrustStore((s) => s.requestTrust);
 
   const lspServers = useLspStore((s) => s.servers);
   const lspLogs = useLspStore((s) => s.logs);
@@ -355,6 +327,7 @@ export function AppShell() {
               eol: doc.eol,
               sizeBytes: doc.size_bytes,
               isHugeFile: doc.is_huge_file,
+              isBinary: doc.is_binary,
             });
           })
           .catch(() => {});
@@ -394,6 +367,7 @@ export function AppShell() {
     }
     setAnimationSpeed(settings.animationSpeed);
     setReduceAnimations(settings.reduceAnimations);
+    revealMainWindowAfterPaint();
   }, [
     hydrated,
     settings.theme,
@@ -511,11 +485,17 @@ export function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Activate installed JS/TS VS Code extensions in Node Sidecar Extension Host
+  // Activate installed JS/TS VS Code extensions only after Workspace Trust is confirmed
   useEffect(() => {
     if (!isTauriRuntime()) return;
+    if (!isWorkspaceTrusted(workspaceRoot)) {
+      if (workspaceRoot && workspaceRoot !== 'flint') {
+        requestTrustPrompt(workspaceRoot);
+      }
+      return;
+    }
     void useExtHostStore.getState().activateExtensions(installedExtensions, workspaceRoot || null);
-  }, [installedExtensions, workspaceRoot]);
+  }, [installedExtensions, workspaceRoot, trustedRoots, isWorkspaceTrusted, requestTrustPrompt]);
 
   // Debounced local syntax + LSP + Extension Host document sync whenever active buffer changes
   useEffect(() => {
@@ -696,9 +676,12 @@ export function AppShell() {
     }
   };
 
-  const handleRunWorkspaceSearch = async () => {
+  const handleRunWorkspaceSearch = async (quiet = false) => {
     const cur = useSearchStore.getState();
-    if (!cur.query.trim()) return;
+    if (!cur.query.trim()) {
+      if (!quiet) push({ title: 'Enter a search query first', tone: 'info' });
+      return;
+    }
     try {
       const handle = await startStreamingSearch({
         query: cur.query,
@@ -812,6 +795,7 @@ export function AppShell() {
         eol: doc.eol,
         sizeBytes: doc.size_bytes,
         isHugeFile: doc.is_huge_file,
+        isBinary: doc.is_binary,
       });
       window.setTimeout(() => editorRef.current?.gotoLine(line, column), 40);
     } catch (err) {
@@ -862,6 +846,9 @@ export function AppShell() {
     const picked = await pickWorkspaceFolder();
     if (!picked) return;
     setWorkspaceRoot(picked);
+    if (isTauriRuntime() && picked !== 'flint' && !isWorkspaceTrusted(picked)) {
+      requestTrustPrompt(picked);
+    }
     push({ title: `Workspace: ${picked}`, tone: 'info' });
   };
 
@@ -899,6 +886,7 @@ export function AppShell() {
         eol: doc.eol,
         sizeBytes: doc.size_bytes,
         isHugeFile: doc.is_huge_file,
+        isBinary: doc.is_binary,
       });
       closeSettings();
       setDiffTarget(null);
@@ -924,8 +912,6 @@ export function AppShell() {
     if (!entry || entry.is_dir) return;
     await openFileFromWorkspaceOrDisk(fsPath, entry.name);
   };
-
-  const availableLanguages = useMemo(() => getPrimaryLanguages(), []);
 
   const handleChangeTabLanguage = async (tabId: string, langId: string) => {
     const tab = tabs.find((t) => t.id === tabId);
@@ -1042,6 +1028,7 @@ export function AppShell() {
         eol: result.eol,
         sizeBytes: result.size_bytes,
         isHugeFile: result.is_huge_file,
+        isBinary: result.is_binary,
       });
       setHugeOffset(0);
       push({ title: `Opened ${title}`, tone: 'success' });
@@ -1065,6 +1052,7 @@ export function AppShell() {
         eol: result.eol,
         sizeBytes: result.size_bytes,
         isHugeFile: result.is_huge_file,
+        isBinary: result.is_binary,
       });
     } catch {
       newTab({ title: entry.title, path: entry.path, content: `// Opened ${entry.path}\n` });
@@ -1247,6 +1235,7 @@ export function AppShell() {
     editorRef.current?.flushContent();
     const curTab = useEditorStore.getState().tabs.find((t) => t.id === activeTabId);
     if (!curTab) return;
+    setHexState({ open: false, bytes: [], totalBytes: 0 });
     setDiffTarget({
       leftLabel: `${curTab.title} (saved)`,
       rightLabel: curTab.title,
@@ -1260,6 +1249,7 @@ export function AppShell() {
     const other = secondaryTab && secondaryTab.id !== activeTab.id
       ? secondaryTab
       : tabs.find((t) => t.id !== activeTab.id) ?? activeTab;
+    setHexState({ open: false, bytes: [], totalBytes: 0 });
     setDiffTarget({
       leftLabel: activeTab.title,
       rightLabel: other.id === activeTab.id ? `${other.title} (saved)` : other.title,
@@ -1268,14 +1258,35 @@ export function AppShell() {
     });
   };
 
-  const handleToggleHexViewer = async () => {
-    if (hexState.open) {
+  const handleOpenBinaryAsText = async (tabId: string, filePath: string | null) => {
+    if (!filePath) return;
+    try {
+      const doc = await readFileByPath(filePath, true);
+      replaceTabContentFromRead(tabId, {
+        content: doc.content,
+        encoding: doc.encoding,
+        eol: doc.eol,
+        sizeBytes: doc.size_bytes,
+        isHugeFile: doc.is_huge_file,
+        isBinary: false,
+      });
+    } catch (err) {
+      push({
+        title: 'Failed to decode binary file as text',
+        description: err instanceof Error ? err.message : String(err),
+        tone: 'danger',
+      });
+    }
+  };
+
+  const handleToggleHexViewer = async (forceOpen = false, offsetBytes = 0) => {
+    if (hexState.open && !forceOpen) {
       setHexState({ open: false, bytes: [], totalBytes: 0 });
       return;
     }
     if (!activeTab) return;
     if (activeTab.path) {
-      const res = await ipcCommands.readFileBytes(activeTab.path, 0, 64 * 1024);
+      const res = await ipcCommands.readFileBytes(activeTab.path, offsetBytes, 64 * 1024);
       if (res.status === 'ok') {
         setHexState({ open: true, bytes: res.data.bytes, totalBytes: res.data.total_bytes });
         return;
@@ -1566,24 +1577,6 @@ export function AppShell() {
     return raw ? formatShortcutDisplay(raw) : undefined;
   };
 
-  const overflowMenuItems: MenuEntry[] = [
-    { id: 'new', label: 'New File', shortcut: 'Ctrl N', icon: 'file-plus', onSelect: () => runWorkspaceAction(() => newTab()) },
-    { id: 'open', label: 'Open File…', shortcut: 'Ctrl O', icon: 'folder-open', onSelect: () => runWorkspaceAction(() => void handleOpenFile()) },
-    { id: 'open-folder', label: 'Open Folder…', icon: 'folder', onSelect: () => runWorkspaceAction(() => void handleOpenFolder()) },
-    { id: 'save', label: 'Save', shortcut: 'Ctrl S', icon: 'save', isDisabled: !activeTab, onSelect: () => runWorkspaceAction(() => activeTab && void handleSaveTab(activeTab.id)) },
-    { id: 'save-as', label: 'Save As…', shortcut: 'Ctrl Shift S', isDisabled: !activeTab, onSelect: () => runWorkspaceAction(() => activeTab && void handleSaveTab(activeTab.id, true)) },
-    { id: 'sep-m1', type: 'separator' },
-    { id: 'find-files', label: 'Find in Files…', shortcut: 'Ctrl Shift F', icon: 'search', onSelect: () => handlersRef.current['search.findInFiles']?.() },
-    { id: 'md-preview', label: 'Markdown Preview', shortcut: 'Ctrl Shift V', icon: 'eye', isDisabled: !activeTab, onSelect: () => runWorkspaceAction(() => setMarkdownPreviewOpen((v) => !v)) },
-    { id: 'hex-view', label: 'Hex Inspector', icon: 'cpu', isDisabled: !activeTab, onSelect: () => runWorkspaceAction(() => void handleToggleHexViewer()) },
-    { id: 'compare-saved', label: 'Compare with Saved', icon: 'diff', isDisabled: !activeTab, onSelect: () => runWorkspaceAction(() => handleCompareSaved()) },
-    { id: 'ext-store', label: 'Extension Store', icon: 'extension', onSelect: () => handlersRef.current['view.openExtensions']?.() },
-    { id: 'sep-m2', type: 'separator' },
-    { id: 'export-html', label: 'Export HTML…', isDisabled: !activeTab, onSelect: () => runWorkspaceAction(() => activeTab && void exportDocumentAsHtml(activeTab.title, activeTab.content)) },
-    { id: 'shortcuts', label: 'Keyboard Shortcuts', shortcut: shortcutFor('settings.openKeybindings'), icon: 'keyboard', onSelect: () => openSettings('keybindings') },
-    { id: 'settings', label: 'Settings…', shortcut: 'Ctrl ,', icon: 'settings', onSelect: () => openSettings('appearance') },
-  ];
-
   const paletteCommands: CommandPaletteItem[] = useMemo(() => {
     const base = effectiveBindings.bindings.map((b) => ({
       id: b.command.id,
@@ -1824,280 +1817,120 @@ export function AppShell() {
       >
         {t('skipLink')}
       </a>
-      {/* [OPTIMASI-#8] Use data-tauri-drag-region="deep" so Tauri 2.13 drag/dblclick works across brandGroup, logo, and titlebar while skipping interactive controls */}
-      <header className={styles.titlebar} data-tauri-drag-region="deep">
-        <div className={styles.brandGroup} data-tauri-drag-region="deep">
-          <div className={styles.logo} data-tauri-drag-region="deep" aria-hidden="true">
-            <BrandLogo size={18} variant={resolvedTheme === 'dark' ? 'dark' : 'light'} />
-          </div>
-          <span className={styles.titleWordmark} data-tauri-drag-region="deep">
-            Flint
-          </span>
-          <span className={styles.titleBrandSep} aria-hidden="true" />
-          <span className={styles.titleWorkspaceTag} data-tauri-drag-region="deep">
-            {workspaceRoot
-              ? workspaceRoot.split(/[\\/]/).pop() || workspaceRoot
-              : activeTab
-                ? `${activeTab.title}${activeTab.isDirty ? ' *' : ''}`
-                : 'workspace'}
-          </span>
-        </div>
-
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Quick open"
-          data-tauri-drag-region="false"
-          className={styles.quickOpenTrigger}
-          onClick={() => setQuickOpenOpen(true)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setQuickOpenOpen(true);
-            }
-          }}
-        >
-          <span className={styles.quickOpenLeft}>
-            <Icon name="search" size={13} />
-            <span>Quick open</span>
-          </span>
-          <Kbd size="sm">Ctrl P</Kbd>
-        </div>
-
-        <div className={styles.titleRightCluster} data-tauri-drag-region="false">
-          <Popover
-            placement="bottom-end"
-            trigger={
-              <IconButton icon="more" label="Workspace menu" />
-            }
-            content={<Menu ariaLabel="Workspace actions" items={overflowMenuItems} />}
-          />
-          <Tooltip content="Command Palette" shortcut="Ctrl Shift P">
-            <IconButton icon="command" label="Command Palette" onPress={() => setPaletteOpen(true)} />
-          </Tooltip>
-          <Tooltip content="Toggle Terminal" shortcut="Ctrl `">
-            <IconButton
-              icon="terminal"
-              label="Toggle Terminal"
-              isActive={terminalOpen}
-              onPress={() =>
-                runWorkspaceAction(() => {
-                  const next = !terminalOpen;
-                  setTerminalOpen(next);
-                  if (next) setActiveBottomTab('terminal');
-                })
-              }
-            />
-          </Tooltip>
-          <Tooltip content="Split Editor Right" shortcut="Ctrl \">
-            <IconButton
-              icon="split-right"
-              label="Split Editor Right"
-              isDisabled={!activeTab}
-              isActive={splitMode !== 'none'}
-              onPress={() =>
-                runWorkspaceAction(() =>
-                  setSplitMode(splitMode === 'none' ? 'horizontal' : 'none'),
-                )
-              }
-            />
-          </Tooltip>
-          <Tooltip content="Settings" shortcut="Ctrl ,">
-            <IconButton
-              icon="settings"
-              label="Settings"
-              isActive={settingsOpen}
-              onPress={() => (settingsOpen ? closeSettings() : openSettings('appearance'))}
-            />
-          </Tooltip>
-          <span className={styles.titleDivider} aria-hidden="true" />
-          <div className={styles.windowControls}>
-            <IconButton icon="minimize" label="Minimize window" onPress={() => void minimizeAppWindow()} />
-            <IconButton icon="maximize" label="Maximize window" onPress={() => void toggleMaximizeAppWindow()} />
-            <IconButton icon="close" label="Close window" tone="danger" onPress={() => void handleCloseMainWindow()} />
-          </div>
-        </div>
-      </header>
+      {/* [OPTIMASI-#8] Use data-tauri-drag-region="deep" across TitleBar */}
+      <TitleBar
+        resolvedTheme={resolvedTheme === 'light' ? 'light' : 'dark'}
+        workspaceLabel={
+          workspaceRoot
+            ? workspaceRoot.split(/[\\/]/).pop() || workspaceRoot
+            : activeTab
+              ? `${activeTab.title}${activeTab.isDirty ? ' *' : ''}`
+              : 'workspace'
+        }
+        activeTabAvailable={Boolean(activeTab)}
+        terminalOpen={terminalOpen}
+        splitActive={splitMode !== 'none'}
+        settingsOpen={settingsOpen}
+        sidebarVisible={sidebarVisible}
+        markdownPreviewOpen={markdownPreviewOpen}
+        hexOpen={hexState.open}
+        shortcutFor={shortcutFor}
+        onNewFile={() => runWorkspaceAction(() => newTab())}
+        onOpenFile={() => runWorkspaceAction(() => void handleOpenFile())}
+        onOpenFolder={() => runWorkspaceAction(() => void handleOpenFolder())}
+        onSave={() => runWorkspaceAction(() => activeTab && void handleSaveTab(activeTab.id))}
+        onSaveAs={() => runWorkspaceAction(() => activeTab && void handleSaveTab(activeTab.id, true))}
+        onCloseTab={() => activeTab && handleRequestClose(activeTab.id)}
+        onExportHtml={() => runWorkspaceAction(() => activeTab && void exportDocumentAsHtml(activeTab.title, activeTab.content))}
+        onUndo={() => handlersRef.current['edit.undo']?.()}
+        onRedo={() => handlersRef.current['edit.redo']?.()}
+        onFindInBuffer={() => handlersRef.current['search.find']?.()}
+        onFindInFiles={() => handlersRef.current['search.findInFiles']?.()}
+        onToggleSidebar={() => setSidebarVisible(!sidebarVisible)}
+        onToggleSplit={() =>
+          runWorkspaceAction(() => setSplitMode(splitMode === 'none' ? 'horizontal' : 'none'))
+        }
+        onToggleMarkdownPreview={() => {
+          editorRef.current?.flushContent();
+          runWorkspaceAction(() => setMarkdownPreviewOpen((v) => !v));
+        }}
+        onToggleHex={() => runWorkspaceAction(() => void handleToggleHexViewer())}
+        onCompareSaved={() => runWorkspaceAction(() => handleCompareSaved())}
+        onOpenExtensions={() => handlersRef.current['view.openExtensions']?.()}
+        onToggleTerminal={() =>
+          runWorkspaceAction(() => {
+            const next = !terminalOpen;
+            setTerminalOpen(next);
+            if (next) setActiveBottomTab('terminal');
+          })
+        }
+        onToggleProblems={() => {
+          setProblemsOpen(true);
+          setActiveBottomTab('problems');
+        }}
+        onOpenQuickOpen={() => setQuickOpenOpen(true)}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
+        onOpenSettings={(section = 'appearance') => {
+          if (settingsOpen && section === 'appearance') closeSettings();
+          else openSettings(section);
+        }}
+        onToggleTheme={() => {
+          const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+          setExtensionTheme(null);
+          useExtensionStore.getState().setActiveVscodeThemeId(null);
+          setTheme(next);
+          updateSettings({ theme: next });
+        }}
+        onMinimize={() => void minimizeAppWindow()}
+        onToggleMaximize={() => void toggleMaximizeAppWindow()}
+        onCloseWindow={() => void handleCloseMainWindow()}
+      />
 
       <main id="main-editor" tabIndex={-1} className={styles.workspace}>
-        <nav className={styles.activityRail} aria-label="Activity bar">
-          <Tooltip content="Explorer" placement="right">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Explorer"
-              aria-current={!settingsOpen && railMode === 'explorer' && sidebarVisible ? 'page' : undefined}
-              className={`${styles.railBtn} ${
-                !settingsOpen && railMode === 'explorer' && sidebarVisible ? styles.railBtnActive : ''
-              }`}
-              onClick={() => {
-                closeSettings();
-                if (railMode === 'explorer') {
-                  setSidebarVisible(!sidebarVisible);
-                } else {
-                  setRailMode('explorer');
-                  setSidebarVisible(true);
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  closeSettings();
-                  setRailMode('explorer');
-                  setSidebarVisible(true);
-                }
-              }}
-            >
-              <Icon name="folder-open" size={18} />
-            </div>
-          </Tooltip>
-
-          <Tooltip content="Ripgrep Search" shortcut="Ctrl Shift F" placement="right">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Ripgrep Search"
-              aria-current={!settingsOpen && railMode === 'search' ? 'page' : undefined}
-              className={`${styles.railBtn} ${!settingsOpen && railMode === 'search' ? styles.railBtnActive : ''}`}
-              onClick={() => {
-                closeSettings();
-                setRailMode('search');
-                setSidebarVisible(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  closeSettings();
-                  setRailMode('search');
-                  setSidebarVisible(true);
-                }
-              }}
-            >
-              <Icon name="search" size={18} />
-            </div>
-          </Tooltip>
-
-          <Tooltip content="Diff Viewer" placement="right">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Diff Viewer"
-              aria-current={!settingsOpen && diffTarget ? 'page' : undefined}
-              className={`${styles.railBtn} ${!settingsOpen && diffTarget ? styles.railBtnActive : ''}`}
-              onClick={() => {
-                closeSettings();
-                setRailMode('diff');
-                handleCompareSaved();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  closeSettings();
-                  setRailMode('diff');
-                  handleCompareSaved();
-                }
-              }}
-            >
-              <Icon name="diff" size={18} />
-            </div>
-          </Tooltip>
-
-          <Tooltip content="Extensions" shortcut="Ctrl Shift X" placement="right">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Extensions"
-              aria-current={!settingsOpen && railMode === 'extensions' ? 'page' : undefined}
-              className={`${styles.railBtn} ${!settingsOpen && railMode === 'extensions' ? styles.railBtnActive : ''}`}
-              onClick={() => {
-                closeSettings();
-                setRailMode('extensions');
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  closeSettings();
-                  setRailMode('extensions');
-                }
-              }}
-            >
-              <Icon name="extension" size={18} />
-            </div>
-          </Tooltip>
-
-          <Tooltip content="Hex Inspector" placement="right">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Hex Inspector"
-              aria-current={!settingsOpen && hexState.open ? 'page' : undefined}
-              className={`${styles.railBtn} ${!settingsOpen && hexState.open ? styles.railBtnActive : ''}`}
-              onClick={() => {
-                closeSettings();
-                setRailMode('hex');
-                void handleToggleHexViewer();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  closeSettings();
-                  setRailMode('hex');
-                  void handleToggleHexViewer();
-                }
-              }}
-            >
-              <Icon name="cpu" size={18} />
-            </div>
-          </Tooltip>
-
-          <div className={styles.railSpacer} />
-
-          <Tooltip content="Toggle Light / Dark theme" placement="right">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Toggle Light or Dark theme"
-              className={styles.railBtn}
-              onClick={() => {
-                const next = resolvedTheme === 'dark' ? 'light' : 'dark';
-                setExtensionTheme(null);
-                useExtensionStore.getState().setActiveVscodeThemeId(null);
-                setTheme(next);
-                updateSettings({ theme: next });
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  const next = resolvedTheme === 'dark' ? 'light' : 'dark';
-                  setTheme(next);
-                  updateSettings({ theme: next });
-                }
-              }}
-            >
-              <Icon name={resolvedTheme === 'dark' ? 'sun' : 'moon'} size={17} />
-            </div>
-          </Tooltip>
-
-          <Tooltip content="Settings" shortcut="Ctrl ," placement="right">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Open Settings"
-              aria-current={settingsOpen ? 'page' : undefined}
-              className={`${styles.railBtn} ${settingsOpen ? styles.railBtnActive : ''}`}
-              onClick={() => (settingsOpen ? closeSettings() : openSettings('appearance'))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  if (settingsOpen) closeSettings();
-                  else openSettings('appearance');
-                }
-              }}
-            >
-              <Icon name="settings" size={18} />
-            </div>
-          </Tooltip>
-        </nav>
+        <ActivityBar
+          railMode={railMode}
+          sidebarVisible={sidebarVisible}
+          settingsOpen={settingsOpen}
+          diffActive={Boolean(diffTarget)}
+          hexActive={hexState.open}
+          resolvedTheme={resolvedTheme === 'light' ? 'light' : 'dark'}
+          onToggleExplorer={() => {
+            closeSettings();
+            if (railMode === 'explorer') {
+              setSidebarVisible(!sidebarVisible);
+            } else {
+              setRailMode('explorer');
+              setSidebarVisible(true);
+            }
+          }}
+          onSelectSearch={() => {
+            closeSettings();
+            setRailMode('search');
+            setSidebarVisible(true);
+          }}
+          onOpenDiff={() => {
+            closeSettings();
+            setRailMode('diff');
+            handleCompareSaved();
+          }}
+          onOpenExtensions={() => {
+            closeSettings();
+            setRailMode('extensions');
+          }}
+          onToggleHex={() => {
+            closeSettings();
+            setRailMode('hex');
+            void handleToggleHexViewer();
+          }}
+          onToggleTheme={() => {
+            const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+            setExtensionTheme(null);
+            useExtensionStore.getState().setActiveVscodeThemeId(null);
+            setTheme(next);
+            updateSettings({ theme: next });
+          }}
+          onToggleSettings={() => (settingsOpen ? closeSettings() : openSettings('appearance'))}
+        />
 
         <div className={styles.workspaceBody}>
         {settingsOpen ? (
@@ -2120,179 +1953,28 @@ export function AppShell() {
           {sidebarVisible ? (
             <>
               <SplitPanel defaultSize={railMode === 'search' ? 304 : 256} minSize={200} maxSize={440}>
-                {railMode === 'search' ? (
-                  <aside className={styles.ripgrepSidebar} aria-label="Ripgrep Search sidebar">
-                    <div className={styles.sidebarHeader}>
-                      <span className={styles.sidebarTitle}>Ripgrep search</span>
-                      <IconButton
-                        icon="close"
-                        size="sm"
-                        label="Back to Explorer"
-                        onPress={() => setRailMode('explorer')}
-                      />
-                    </div>
-                    <TextField
-                      label="Search pattern"
-                      placeholder="Find in workspace or open tabs…"
-                      value={searchState.query}
-                      onChange={(val) => searchState.setQuery(val)}
-                      onEnter={() => void handleRunWorkspaceSearch()}
-                    />
-                    <TextField
-                      label="Replace text"
-                      placeholder="Replace with…"
-                      value={searchState.replacement}
-                      onChange={(val) => searchState.setReplacement(val)}
-                    />
-                    <div className={styles.ripgrepFlags}>
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        aria-pressed={searchState.matchCase}
-                        aria-label="Match case"
-                        className={`${styles.flagBtn} ${searchState.matchCase ? styles.flagBtnActive : ''}`}
-                        onClick={() => searchState.toggleFlag('matchCase')}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            searchState.toggleFlag('matchCase');
-                          }
-                        }}
-                      >
-                        Aa
-                      </div>
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        aria-pressed={searchState.wholeWord}
-                        aria-label="Whole word"
-                        className={`${styles.flagBtn} ${searchState.wholeWord ? styles.flagBtnActive : ''}`}
-                        onClick={() => searchState.toggleFlag('wholeWord')}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            searchState.toggleFlag('wholeWord');
-                          }
-                        }}
-                      >
-                        \b
-                      </div>
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        aria-pressed={searchState.regex}
-                        aria-label="Use regex"
-                        className={`${styles.flagBtn} ${searchState.regex ? styles.flagBtnActive : ''}`}
-                        onClick={() => searchState.toggleFlag('regex')}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            searchState.toggleFlag('regex');
-                          }
-                        }}
-                      >
-                        .*
-                      </div>
-                      <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
-                        <Button size="sm" variant="primary" onPress={() => void handleRunWorkspaceSearch()}>
-                          Search
-                        </Button>
-                        <Button size="sm" onPress={() => setConfirmReplaceOpen(true)}>
-                          Replace
-                        </Button>
-                      </div>
-                    </div>
-                    <div className={styles.ripgrepSummary}>
-                      {searchState.isSearching
-                        ? 'Searching…'
-                        : `${searchState.groups.reduce((a, g) => a + g.hits.length, 0)} matches in ${searchState.groups.length} files`}
-                    </div>
-                    <div className={styles.ripgrepHitsScroll}>
-                      {searchState.groups.map((grp) => (
-                        <div key={grp.filePath} className={styles.ripgrepGroup}>
-                          <div className={styles.ripgrepFileHeader}>
-                            <span className={styles.ripgrepFileName}>
-                              <FileIcon filename={grp.filePath} size={13} />
-                              <span>{middleTruncatePath(grp.filePath, 26)}</span>
-                            </span>
-                            <span>{grp.hits.length}</span>
-                          </div>
-                          {grp.hits.map((hit, idx) => (
-                            <div
-                              key={`${grp.filePath}:${hit.line}:${hit.column}:${idx}`}
-                              role="button"
-                              tabIndex={0}
-                              className={styles.ripgrepHitRow}
-                              onClick={() => void handleJumpToHit(grp.filePath, hit.line, hit.column)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  void handleJumpToHit(grp.filePath, hit.line, hit.column);
-                                }
-                              }}
-                            >
-                              {hit.line}: {hit.line_text.trim()}
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </aside>
-                ) : (
-                <aside className={styles.sidebar}>
-                  <div className={styles.sidebarHeader}>
-                    <span className={styles.sidebarTitle}>{t('explorer.title')}</span>
-                    <div className={styles.sidebarActions}>
-                      <IconButton
-                        icon="file-plus"
-                        size="sm"
-                        label={t('explorer.newFile')}
-                        onPress={() => setFsModal({ kind: 'new_file', basePath: resolveFsBaseDir(), value: '' })}
-                      />
-                      <IconButton
-                        icon="folder-plus"
-                        size="sm"
-                        label="New Folder"
-                        onPress={() => setFsModal({ kind: 'new_folder', basePath: resolveFsBaseDir(), value: '' })}
-                      />
-                      <IconButton
-                        icon="folder-open"
-                        size="sm"
-                        label={t('explorer.openFolder')}
-                        onPress={() => void handleOpenFolder()}
-                      />
-                      <IconButton
-                        icon="save"
-                        size="sm"
-                        label="Save active file"
-                        isDisabled={!activeTab}
-                        onPress={() => activeTab && void handleSaveTab(activeTab.id)}
-                      />
-                    </div>
-                  </div>
-                  <SearchField
-                    label={t('explorer.filterLabel')}
-                    placeholder={t('explorer.filterPlaceholder')}
-                    shortcutHint="Ctrl P"
-                    showIcon={false}
-                    value={treeFilter}
-                    onChange={setTreeFilter}
-                  />
-                  <ContextMenu items={explorerContextItems}>
-                    <div ref={treeContainerRef} className={styles.treeHost}>
-                      <Tree
-                        ariaLabel="Explorer"
-                        nodes={explorerNodes}
-                        expandedIds={expandedTreeIds}
-                        onExpandedChange={setExpandedTreeIds}
-                        selectedId={selectedTreeId ?? activeTabId ?? undefined}
-                        onSelect={(id) => void handleSelectTreeNode(id)}
-                        height={treeHeight}
-                      />
-                    </div>
-                  </ContextMenu>
-                </aside>
-                )}
+                <SidebarContainer
+                  mode={railMode === 'search' ? 'search' : 'explorer'}
+                  treeFilter={treeFilter}
+                  onTreeFilterChange={setTreeFilter}
+                  explorerNodes={explorerNodes}
+                  expandedTreeIds={expandedTreeIds}
+                  onExpandedTreeIdsChange={setExpandedTreeIds}
+                  selectedTreeId={selectedTreeId ?? activeTabId ?? ''}
+                  onSelectTreeNode={(id) => void handleSelectTreeNode(id)}
+                  treeContainerRef={treeContainerRef}
+                  treeHeight={treeHeight}
+                  explorerContextItems={explorerContextItems}
+                  hasActiveTab={Boolean(activeTab)}
+                  onBackToExplorer={() => setRailMode('explorer')}
+                  onRunSearch={(quiet) => void handleRunWorkspaceSearch(quiet)}
+                  onOpenConfirmReplace={() => setConfirmReplaceOpen(true)}
+                  onJumpToHit={(fp, ln, col) => void handleJumpToHit(fp, ln, col)}
+                  onNewFileModal={() => setFsModal({ kind: 'new_file', basePath: resolveFsBaseDir(), value: '' })}
+                  onNewFolderModal={() => setFsModal({ kind: 'new_folder', basePath: resolveFsBaseDir(), value: '' })}
+                  onOpenFolder={() => void handleOpenFolder()}
+                  onSaveActiveTab={() => activeTab && void handleSaveTab(activeTab.id)}
+                />
               </SplitPanel>
               <SplitHandle orientation="horizontal" />
             </>
@@ -2330,7 +2012,7 @@ export function AppShell() {
                     onFormatJson={() => applyTransform('Format JSON', (txt) => formatDocumentText(txt, 'json-pretty'))}
                   />
 
-                  {activeTab.isHugeFile ? (
+                  {activeTab.isHugeFile && !activeTab.isBinary ? (
                     <div className={styles.hugeBanner}>
                       <span>
                         Huge File Read-Only Mode ({formatBytes(activeTab.sizeBytes)}) · Offset {formatBytes(hugeOffset)}
@@ -2354,9 +2036,22 @@ export function AppShell() {
                             title={activeTab.title}
                             bytes={hexState.bytes}
                             totalBytes={hexState.totalBytes}
+                            onPageChange={
+                              activeTab.path
+                                ? (nextOffset) => void handleToggleHexViewer(true, nextOffset)
+                                : undefined
+                            }
                             onClose={() => setHexState({ open: false, bytes: [], totalBytes: 0 })}
                           />
                         </Suspense>
+                      ) : activeTab.isBinary ? (
+                        <BinaryInterstitial
+                          title={activeTab.title}
+                          filePath={activeTab.path}
+                          sizeBytes={activeTab.sizeBytes}
+                          onOpenHex={() => void handleToggleHexViewer(true, 0)}
+                          onOpenAsText={() => void handleOpenBinaryAsText(activeTab.id, activeTab.path)}
+                        />
                       ) : diffTarget ? (
                         <Suspense fallback={<div className={styles.suspenseFallback}><Spinner /></div>}>
                           <DiffViewer
@@ -2365,6 +2060,8 @@ export function AppShell() {
                             leftText={diffTarget.leftText}
                             rightText={diffTarget.rightText}
                             fontSize={settings.fontSize}
+                            availableTabs={tabs}
+                            activeFilePath={activeTab.path}
                             onClose={() => setDiffTarget(null)}
                           />
                         </Suspense>
@@ -2575,168 +2272,37 @@ export function AppShell() {
                       <>
                         <SplitHandle orientation="vertical" />
                         <SplitPanel defaultSize={220} minSize={120}>
-                          <div className={styles.bottomDock} data-testid="bottom-integrated-dock">
-                            <div className={styles.bottomDockHeader}>
-                              <div className={styles.bottomDockTabs} role="tablist" aria-label="Bottom panel views">
-                                <div
-                                  role="tab"
-                                  tabIndex={0}
-                                  aria-selected={activeBottomTab === 'terminal'}
-                                  className={`${styles.bottomDockTab} ${
-                                    activeBottomTab === 'terminal' ? styles.bottomDockTabActive : ''
-                                  }`}
-                                  onClick={() => {
-                                    setTerminalOpen(true);
-                                    setActiveBottomTab('terminal');
-                                  }}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                      e.preventDefault();
-                                      setTerminalOpen(true);
-                                      setActiveBottomTab('terminal');
-                                    }
-                                  }}
-                                >
-                                  <Icon name="terminal" size={13} />
-                                  <span>Terminal (PowerShell)</span>
-                                </div>
-                                <div
-                                  role="tab"
-                                  tabIndex={0}
-                                  aria-selected={activeBottomTab === 'problems'}
-                                  className={`${styles.bottomDockTab} ${
-                                    activeBottomTab === 'problems' ? styles.bottomDockTabActive : ''
-                                  }`}
-                                  onClick={() => {
-                                    setProblemsOpen(true);
-                                    setActiveBottomTab('problems');
-                                  }}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                      e.preventDefault();
-                                      setProblemsOpen(true);
-                                      setActiveBottomTab('problems');
-                                    }
-                                  }}
-                                >
-                                  <Icon name="alert" size={13} />
-                                  <span>Problems ({activeDiagnostics.length})</span>
-                                </div>
-                                <div
-                                  role="tab"
-                                  tabIndex={0}
-                                  aria-selected={activeBottomTab === 'search'}
-                                  className={`${styles.bottomDockTab} ${
-                                    activeBottomTab === 'search' ? styles.bottomDockTabActive : ''
-                                  }`}
-                                  onClick={() => {
-                                    searchState.setResultsPanelOpen(true, 'results');
-                                    setActiveBottomTab('search');
-                                  }}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                      e.preventDefault();
-                                      searchState.setResultsPanelOpen(true, 'results');
-                                      setActiveBottomTab('search');
-                                    }
-                                  }}
-                                >
-                                  <Icon name="search" size={13} />
-                                  <span>
-                                    Ripgrep Search (
-                                    {searchState.groups.reduce((acc, g) => acc + g.hits.length, 0)})
-                                  </span>
-                                </div>
-                                <div
-                                  role="tab"
-                                  tabIndex={0}
-                                  aria-selected={activeBottomTab === 'output'}
-                                  className={`${styles.bottomDockTab} ${
-                                    activeBottomTab === 'output' ? styles.bottomDockTabActive : ''
-                                  }`}
-                                  onClick={() => {
-                                    setOutputOpen(true);
-                                    setActiveBottomTab('output');
-                                  }}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                      e.preventDefault();
-                                      setOutputOpen(true);
-                                      setActiveBottomTab('output');
-                                    }
-                                  }}
-                                >
-                                  <Icon name="braces" size={13} />
-                                  <span>Output</span>
-                                </div>
-                              </div>
-                              <IconButton
-                                icon="close"
-                                size="sm"
-                                label="Close bottom panel"
-                                onPress={() => {
-                                  setTerminalOpen(false);
-                                  searchState.setResultsPanelOpen(false);
-                                  setOutputOpen(false);
-                                  setProblemsOpen(false);
-                                }}
-                              />
-                            </div>
-
-                            <div className={styles.bottomDockBody}>
-                              {activeBottomTab === 'search' ? (
-                                <Suspense fallback={<div className={styles.suspenseFallback}><Spinner /></div>}>
-                                  <SearchResultsPanel
-                                    onRunSearch={() => void handleRunWorkspaceSearch()}
-                                    onRunReplaceAll={() => setConfirmReplaceOpen(true)}
-                                    onCancel={() => void cancelSearchRef.current?.()}
-                                    onJumpToHit={(fp, ln, col) => void handleJumpToHit(fp, ln, col)}
-                                    onClose={() => searchState.setResultsPanelOpen(false)}
-                                    isReplacing={isReplacing}
-                                  />
-                                </Suspense>
-                              ) : activeBottomTab === 'problems' ? (
-                                <div className={styles.outputLog} data-testid="problems-panel">
-                                  {activeDiagnostics.length === 0 ? (
-                                    <div>No problems detected in active buffer.</div>
-                                  ) : (
-                                    activeDiagnostics.map((diag, idx) => (
-                                      <div
-                                        key={`${diag.start_line}:${diag.start_col}:${idx}`}
-                                        role="button"
-                                        tabIndex={0}
-                                        className={styles.ripgrepHitRow}
-                                        onClick={() =>
-                                          editorRef.current?.gotoLine(diag.start_line + 1, diag.start_col + 1)
-                                        }
-                                        onKeyDown={(e) => {
-                                          if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault();
-                                            editorRef.current?.gotoLine(diag.start_line + 1, diag.start_col + 1);
-                                          }
-                                        }}
-                                      >
-                                        [{diag.severity}] Ln {diag.start_line + 1}:{diag.start_col + 1} · {diag.message} ({diag.source})
-                                      </div>
-                                    ))
-                                  )}
-                                </div>
-                              ) : activeBottomTab === 'output' ? (
-                                <pre className={styles.outputLog}>
-                                  {[...outputLogs, ...lspLogs, ...extHostLogs].join('\n')}
-                                </pre>
-                              ) : (
-                                <Suspense fallback={<div className={styles.suspenseFallback}><Spinner /></div>}>
-                                  <TerminalPanel
-                                    shell={settings.terminalShell}
-                                    cwd={workspaceRoot}
-                                    fontSize={settings.terminalFontSize}
-                                    onClose={() => setTerminalOpen(false)}
-                                  />
-                                </Suspense>
-                              )}
-                            </div>
-                          </div>
+                          <BottomDock
+                            activeBottomTab={activeBottomTab}
+                            onSelectTab={(tab) => {
+                              if (tab === 'terminal') setTerminalOpen(true);
+                              else if (tab === 'problems') setProblemsOpen(true);
+                              else if (tab === 'output') setOutputOpen(true);
+                              else if (tab === 'search') searchState.setResultsPanelOpen(true, 'results');
+                              setActiveBottomTab(tab);
+                            }}
+                            onCloseAll={() => {
+                              setTerminalOpen(false);
+                              searchState.setResultsPanelOpen(false);
+                              setOutputOpen(false);
+                              setProblemsOpen(false);
+                            }}
+                            onCloseTerminal={() => setTerminalOpen(false)}
+                            onCloseSearch={() => searchState.setResultsPanelOpen(false)}
+                            showSearchTab={searchState.resultsPanelOpen || activeBottomTab === 'search'}
+                            searchHitCount={searchState.groups.reduce((acc, g) => acc + g.hits.length, 0)}
+                            terminalShell={settings.terminalShell}
+                            terminalFontSize={settings.terminalFontSize}
+                            workspaceRoot={workspaceRoot}
+                            activeDiagnostics={activeDiagnostics}
+                            logs={[...outputLogs, ...lspLogs, ...extHostLogs]}
+                            isReplacing={isReplacing}
+                            onRunSearch={() => void handleRunWorkspaceSearch(false)}
+                            onOpenConfirmReplace={() => setConfirmReplaceOpen(true)}
+                            onCancelSearch={() => void cancelSearchRef.current?.()}
+                            onJumpToHit={(fp, ln, col) => void handleJumpToHit(fp, ln, col)}
+                            onGotoLine={(ln, col) => editorRef.current?.gotoLine(ln, col)}
+                          />
                         </SplitPanel>
                       </>
                     ) : null}
@@ -2760,423 +2326,136 @@ export function AppShell() {
         </div>
       </main>
 
-      <StatusBar
-        left={
-          <span className={styles.statusLeft}>
-            <span
-              className={`${styles.statusDot} ${activeTab?.isDirty ? styles.statusDotDirty : ''}`}
-              aria-hidden="true"
-            />
-            <Icon name="git-branch" size={13} style={{ color: 'var(--mu)' }} />
-            <span>
-              {splitMode !== 'none' ? t('statusBar.splitView') : ''}
-              {activeTab
-                ? `${gitBranch}${activeTab.isDirty ? '*' : ''} · ${
-                    activeTab.isHugeFile
-                      ? t('statusBar.hugeReadOnly')
-                      : activeTab.isDirty
-                        ? t('statusBar.unsaved')
-                        : t('statusBar.saved')
-                  } · ${formatBytes(activeTab.sizeBytes)}`
-                : gitBranch}
-            </span>
-            <span
-              role="button"
-              tabIndex={0}
-              className={styles.statusBtn}
-              aria-label="Toggle Problems panel"
-              onClick={() => {
-                if (problemsOpen && activeBottomTab === 'problems') {
-                  setProblemsOpen(false);
-                } else {
-                  setProblemsOpen(true);
-                  setActiveBottomTab('problems');
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setProblemsOpen(true);
-                  setActiveBottomTab('problems');
-                }
-              }}
-            >
-              {problemCounts.errors} errors · {problemCounts.warnings} warnings
-            </span>
-            {Object.values(extHostStatusItems).map((item) => (
-              <span
-                key={item.id}
-                role="button"
-                tabIndex={0}
-                className={styles.statusBtn}
-                onClick={() => {
-                  if (item.command) {
-                    void useExtHostStore.getState().executeCommand(item.command);
-                  }
-                }}
-              >
-                {item.text}
-              </span>
-            ))}
-          </span>
+      <ShellStatusBar
+        activeTab={activeTab}
+        splitActive={splitMode !== 'none'}
+        gitBranch={gitBranch}
+        problemCounts={problemCounts}
+        extHostStatusItems={Object.values(extHostStatusItems)}
+        settingsOpen={settingsOpen}
+        extensionsOpen={railMode === 'extensions'}
+        hexOpen={hexState.open}
+        diffLabel={diffTarget ? `${diffTarget.leftLabel} vs ${diffTarget.rightLabel}` : null}
+        terminalOpen={terminalOpen}
+        resolvedTheme={resolvedTheme === 'light' ? 'light' : 'dark'}
+        onToggleProblems={() => {
+          if (problemsOpen && activeBottomTab === 'problems') {
+            setProblemsOpen(false);
+          } else {
+            setProblemsOpen(true);
+            setActiveBottomTab('problems');
+          }
+        }}
+        onExecuteExtCommand={(cmd) => void useExtHostStore.getState().executeCommand(cmd)}
+        onFormatJson={() =>
+          runWorkspaceAction(() => applyTransform('Format JSON', (tx) => formatDocumentText(tx, 'json-pretty')))
         }
-        right={
-          activeTab ? (
-            <div className={styles.statusRight}>
-              <span>
-                Ln {activeTab.cursorLine}, Col {activeTab.cursorCol}
-                {activeTab.selectionChars > 0 ? ` (${activeTab.selectionChars} sel)` : ''}
-                {activeTab.selectionCount > 1 ? ` · ${activeTab.selectionCount} cursors` : ''}
-              </span>
-              <span>
-                {activeTab.useSpaces ? 'Spaces' : 'Tabs'}: {activeTab.indentSize}
-              </span>
-              <Popover
-                placement="top"
-                trigger={
-                  <span role="button" tabIndex={0} className={styles.statusBtn} data-testid="quick-actions-btn">
-                    <span>{t('statusBar.quickActions')}</span>
-                    <Icon name="chevron-down" size={12} />
-                  </span>
-                }
-                content={
-                  <Menu
-                    ariaLabel="Quick Actions"
-                    items={[
-                      {
-                        id: 'qa-json',
-                        label: 'Format JSON',
-                        onSelect: () => runWorkspaceAction(() => applyTransform('Format JSON', (t) => formatDocumentText(t, 'json-pretty'))),
-                      },
-                      {
-                        id: 'qa-xml',
-                        label: 'Format XML / HTML',
-                        onSelect: () => runWorkspaceAction(() => applyTransform('Format XML/HTML', (t) => formatDocumentText(t, 'xml-pretty'))),
-                      },
-                      {
-                        id: 'qa-emmet',
-                        label: 'Emmet: Expand Abbreviation',
-                        shortcut: 'Ctrl E',
-                        onSelect: () => handlersRef.current['emmet.expand']?.(),
-                      },
-                      {
-                        id: 'qa-wrap',
-                        label: 'Emmet: Wrap with Abbreviation…',
-                        onSelect: () => runWorkspaceAction(() => setEmmetWrapModalOpen(true)),
-                      },
-                      { id: 'qa-sep', type: 'separator' },
-                      {
-                        id: 'qa-upper',
-                        label: 'UPPERCASE',
-                        onSelect: () => runWorkspaceAction(() => applyTransform('UPPERCASE', (t) => convertCase(t, 'upper'))),
-                      },
-                      {
-                        id: 'qa-camel',
-                        label: 'camelCase',
-                        onSelect: () => runWorkspaceAction(() => applyTransform('camelCase', (t) => convertCase(t, 'camel'))),
-                      },
-                      {
-                        id: 'qa-b64',
-                        label: 'Base64 Encode',
-                        onSelect: () => runWorkspaceAction(() => applyTransform('Base64 Encode', (t) => encodeDecodeText(t, 'base64-encode'))),
-                      },
-                      {
-                        id: 'qa-trim',
-                        label: 'Trim Trailing Whitespace',
-                        onSelect: () => runWorkspaceAction(() => applyTransform('Trim Whitespace', trimTrailingWhitespace)),
-                      },
-                    ]}
-                  />
-                }
-              />
-              <Popover
-                placement="top"
-                trigger={
-                  <span role="button" tabIndex={0} className={styles.statusBtn}>
-                    {ENCODING_OPTIONS.find((e) => e.id === activeTab.encoding)?.label ?? activeTab.encoding}
-                  </span>
-                }
-                content={
-                  <Menu
-                    ariaLabel="Encoding"
-                    items={ENCODING_OPTIONS.map((opt) => ({
-                      id: opt.id,
-                      label: opt.label,
-                      onSelect: () => runWorkspaceAction(() => setTabEncoding(activeTab.id, opt.id)),
-                    }))}
-                  />
-                }
-              />
-              <Popover
-                placement="top"
-                trigger={
-                  <span role="button" tabIndex={0} className={styles.statusBtn}>
-                    {activeTab.eol}
-                  </span>
-                }
-                content={
-                  <Menu
-                    ariaLabel="Line Ending"
-                    items={EOL_OPTIONS.map((eol) => ({
-                      id: eol,
-                      label: eol,
-                      onSelect: () => runWorkspaceAction(() => setTabEol(activeTab.id, eol)),
-                    }))}
-                  />
-                }
-              />
-              <Popover
-                placement="top-end"
-                trigger={
-                  <span role="button" tabIndex={0} className={styles.statusBtn}>
-                    {getLanguageDisplayName(activeTab.language)}
-                  </span>
-                }
-                content={
-                  <Menu
-                    ariaLabel="Language"
-                    items={availableLanguages.map((lang) => ({
-                      id: lang.id,
-                      label: lang.label,
-                      onSelect: () => runWorkspaceAction(() => activeTab && void handleChangeTabLanguage(activeTab.id, lang.id)),
-                    }))}
-                  />
-                }
-              />
-              <span>{activeTab.zoomPct}%</span>
-            </div>
-          ) : (
-            <span>{t('statusBar.pressPalette')}</span>
-          )
+        onFormatXml={() =>
+          runWorkspaceAction(() => applyTransform('Format XML/HTML', (tx) => formatDocumentText(tx, 'xml-pretty')))
         }
+        onEmmetExpand={() => handlersRef.current['emmet.expand']?.()}
+        onEmmetWrap={() => runWorkspaceAction(() => setEmmetWrapModalOpen(true))}
+        onUppercase={() =>
+          runWorkspaceAction(() => applyTransform('UPPERCASE', (tx) => convertCase(tx, 'upper')))
+        }
+        onCamelCase={() =>
+          runWorkspaceAction(() => applyTransform('camelCase', (tx) => convertCase(tx, 'camel')))
+        }
+        onBase64Encode={() =>
+          runWorkspaceAction(() => applyTransform('Base64 Encode', (tx) => encodeDecodeText(tx, 'base64-encode')))
+        }
+        onTrimWhitespace={() =>
+          runWorkspaceAction(() => applyTransform('Trim Whitespace', trimTrailingWhitespace))
+        }
+        onChangeEncoding={(id, enc) => runWorkspaceAction(() => setTabEncoding(id, enc))}
+        onChangeEol={(id, eol) => runWorkspaceAction(() => setTabEol(id, eol))}
+        onToggleWordWrap={(id) => runWorkspaceAction(() => toggleTabOption(id, 'wordWrap'))}
+        onChangeLanguage={(id, langId) =>
+          runWorkspaceAction(() => void handleChangeTabLanguage(id, langId))
+        }
+        onToggleTerminal={() =>
+          runWorkspaceAction(() => {
+            const next = !terminalOpen;
+            setTerminalOpen(next);
+            if (next) setActiveBottomTab('terminal');
+          })
+        }
+        onToggleTheme={() => {
+          const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+          setExtensionTheme(null);
+          useExtensionStore.getState().setActiveVscodeThemeId(null);
+          setTheme(next);
+          updateSettings({ theme: next });
+        }}
       />
 
-      {paletteOpen ? (
-        <Suspense fallback={null}>
-          <CommandPalette
-            isOpen={paletteOpen}
-            onClose={() => setPaletteOpen(false)}
-            items={paletteCommands}
-            recentIds={recentCommandIds}
-            placeholder={t('palette.placeholder')}
-            footerHints={{
-              nav: t('palette.navHint'),
-              run: t('palette.runHint'),
-              close: t('palette.closeHint'),
-            }}
-          />
-        </Suspense>
-      ) : null}
-
-      {quickOpenOpen ? (
-        <Suspense fallback={null}>
-          <CommandPalette
-            isOpen={quickOpenOpen}
-            onClose={() => setQuickOpenOpen(false)}
-            items={quickOpenItems}
-            ariaLabel="Quick Open File"
-            placeholder={t('palette.quickOpenPlaceholder')}
-            emptyMessage={t('palette.quickOpenEmpty')}
-            footerHints={{
-              nav: t('palette.navHint'),
-              run: t('palette.openHint'),
-              close: t('palette.closeHint'),
-            }}
-          />
-        </Suspense>
-      ) : null}
-
-      <Modal
-        isOpen={emmetWrapModalOpen}
-        onClose={() => setEmmetWrapModalOpen(false)}
-        title={t('modals.emmetWrapTitle')}
-        width={380}
-        footer={
-          <>
-            <Button onPress={() => setEmmetWrapModalOpen(false)}>{t('modals.cancel')}</Button>
-            <Button
-              variant="primary"
-              isDisabled={!emmetWrapAbbr.trim()}
-              onPress={() => {
-                editorRef.current?.wrapWithEmmet(emmetWrapAbbr);
-                setEmmetWrapModalOpen(false);
-              }}
-            >
-              {t('modals.wrap')}
-            </Button>
-          </>
-        }
-      >
-        <TextField
-          label={t('modals.emmetAbbrLabel')}
-          placeholder="div.card>p"
-          autoFocus
-          value={emmetWrapAbbr}
-          onChange={setEmmetWrapAbbr}
-          onEnter={() => {
-            if (!emmetWrapAbbr.trim()) return;
-            editorRef.current?.wrapWithEmmet(emmetWrapAbbr);
-            setEmmetWrapModalOpen(false);
-          }}
-        />
-      </Modal>
-
-      <Modal
-        isOpen={gotoOpen}
-        onClose={() => setGotoOpen(false)}
-        title={t('modals.gotoLineTitle')}
-        width={340}
-        footer={
-          <>
-            <Button onPress={() => setGotoOpen(false)}>{t('modals.cancel')}</Button>
-            <Button
-              variant="primary"
-              onPress={() => {
-                editorRef.current?.gotoLine(gotoLineNum);
-                setGotoOpen(false);
-              }}
-            >
-              {t('modals.jump')}
-            </Button>
-          </>
-        }
-      >
-        <NumberField
-          label={t('modals.lineNumber')}
-          value={gotoLineNum}
-          min={1}
-          autoFocus
-          onChange={setGotoLineNum}
-          onEnter={() => {
-            editorRef.current?.gotoLine(gotoLineNum);
-            setGotoOpen(false);
-          }}
-        />
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(pendingCloseTab)}
-        onClose={() => setPendingCloseTabId(null)}
-        title={pendingCloseTab ? t('modals.saveChangesTitle', { title: pendingCloseTab.title }) : ''}
-        footer={
-          <>
-            <Button
-              onPress={() => {
-                if (pendingCloseTab) closeTab(pendingCloseTab.id);
-                setPendingCloseTabId(null);
-              }}
-            >
-              {t('modals.dontSave')}
-            </Button>
-            <Button onPress={() => setPendingCloseTabId(null)}>{t('modals.cancel')}</Button>
-            <Button
-              variant="primary"
-              onPress={async () => {
-                if (pendingCloseTab) {
-                  const ok = await handleSaveTab(pendingCloseTab.id);
-                  if (ok) {
-                    closeTab(pendingCloseTab.id);
-                    setPendingCloseTabId(null);
-                  }
-                }
-              }}
-            >
-              {t('modals.save')}
-            </Button>
-          </>
-        }
-      >
-        {t('modals.saveChangesBody')}
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(fsModal)}
-        onClose={() => setFsModal(null)}
-        title={
-          fsModal?.kind === 'new_file'
-            ? t('modals.newFileTitle')
-            : fsModal?.kind === 'new_folder'
-              ? t('modals.newFolderTitle')
-              : t('modals.renameTitle')
-        }
-        width={380}
-        footer={
-          <>
-            <Button onPress={() => setFsModal(null)}>{t('modals.cancel')}</Button>
-            <Button
-              variant="primary"
-              isDisabled={!fsModal?.value.trim()}
-              onPress={() => void submitFsModal()}
-            >
-              {t('modals.confirm')}
-            </Button>
-          </>
-        }
-      >
-        {fsModal ? (
-          <TextField
-            label={t('modals.nameLabel')}
-            placeholder="example.ts"
-            autoFocus
-            value={fsModal.value}
-            onChange={(val) => setFsModal((prev) => (prev ? { ...prev, value: val } : null))}
-            onEnter={() => void submitFsModal()}
-          />
-        ) : null}
-      </Modal>
-
-      <Modal
-        isOpen={confirmReplaceOpen}
-        onClose={() => {
-          if (!isReplacing) setConfirmReplaceOpen(false);
+      <ModalHost
+        gotoOpen={gotoOpen}
+        gotoLineNum={gotoLineNum}
+        onGotoLineNumChange={setGotoLineNum}
+        onCloseGoto={() => setGotoOpen(false)}
+        onSubmitGoto={() => {
+          editorRef.current?.gotoLine(gotoLineNum);
+          setGotoOpen(false);
         }}
-        title={t('modals.replaceTitle')}
-        width={420}
-        footer={
-          <>
-            <Button isDisabled={isReplacing} onPress={() => setConfirmReplaceOpen(false)}>
-              {t('modals.cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              isLoading={isReplacing}
-              onPress={() => void handleReplaceInFiles()}
-            >
-              {t('modals.replaceAll')}
-            </Button>
-          </>
+        fsModal={fsModal}
+        onFsModalChange={setFsModal}
+        onSubmitFsModal={() => void submitFsModal()}
+        confirmReplaceOpen={confirmReplaceOpen}
+        replaceQuery={searchState.query}
+        replaceText={searchState.replacement}
+        replaceScopeLabel={
+          searchState.scope === 'current_file'
+            ? activeTab?.title ?? 'current file'
+            : searchState.scope === 'open_tabs'
+              ? `${tabs.length} open tab(s)`
+              : searchState.folderPath || 'workspace folder'
         }
-      >
-        Replace all matches of &ldquo;{searchState.query}&rdquo; with &ldquo;
-        {searchState.replacement || '<empty>'}&rdquo; in{' '}
-        {searchState.scope === 'current_file'
-          ? activeTab?.title ?? 'current file'
-          : searchState.scope === 'open_tabs'
-            ? `${tabs.length} open tab(s)`
-            : searchState.folderPath || 'workspace folder'}
-        ?
-      </Modal>
-
-      <Modal
-        isOpen={extHostWebview !== null}
-        onClose={() => useExtHostStore.getState().setActiveWebview(null)}
-        title={extHostWebview?.title ?? 'VS Code Extension Webview'}
-        width={680}
-        footer={
-          <Button onPress={() => useExtHostStore.getState().setActiveWebview(null)}>
-            Close
-          </Button>
-        }
-      >
-        {extHostWebview ? (
-          <iframe
-            title={extHostWebview.title}
-            sandbox="allow-scripts"
-            srcDoc={extHostWebview.html}
-            style={{ width: '100%', height: 400, border: '1px solid var(--bd)', borderRadius: 'var(--r-md)', background: '#fff' }}
-          />
-        ) : null}
-      </Modal>
+        isReplacing={isReplacing}
+        onCloseConfirmReplace={() => setConfirmReplaceOpen(false)}
+        onSubmitReplace={() => void handleReplaceInFiles()}
+        pendingCloseTitle={pendingCloseTab?.title ?? null}
+        onCancelPendingClose={() => setPendingCloseTabId(null)}
+        onDiscardPendingClose={() => {
+          if (pendingCloseTab) closeTab(pendingCloseTab.id);
+          setPendingCloseTabId(null);
+        }}
+        onSavePendingClose={() => {
+          if (!pendingCloseTab) return;
+          void handleSaveTab(pendingCloseTab.id).then((ok) => {
+            if (ok) {
+              closeTab(pendingCloseTab.id);
+              setPendingCloseTabId(null);
+            }
+          });
+        }}
+        emmetWrapOpen={emmetWrapModalOpen}
+        emmetWrapAbbr={emmetWrapAbbr}
+        onEmmetWrapAbbrChange={setEmmetWrapAbbr}
+        onCloseEmmetWrap={() => setEmmetWrapModalOpen(false)}
+        onSubmitEmmetWrap={() => {
+          editorRef.current?.wrapWithEmmet(emmetWrapAbbr);
+          setEmmetWrapModalOpen(false);
+        }}
+        trustedPromptRoot={pendingTrustRoot}
+        onTrustWorkspace={(root) => {
+          trustWorkspaceRoot(root);
+          push({ title: 'Workspace trusted', description: root, tone: 'success' });
+        }}
+        onDeclineTrust={() => {
+          clearTrustPrompt();
+          push({ title: 'Restricted Mode active', description: 'Extension Host paused for untrusted workspace', tone: 'info' });
+        }}
+        extHostWebview={extHostWebview}
+        onCloseExtHostWebview={() => useExtHostStore.getState().setActiveWebview(null)}
+        quickOpenOpen={quickOpenOpen}
+        quickOpenItems={quickOpenItems}
+        onCloseQuickOpen={() => setQuickOpenOpen(false)}
+        paletteOpen={paletteOpen}
+        paletteCommands={paletteCommands}
+        recentCommandIds={recentCommandIds}
+        onClosePalette={() => setPaletteOpen(false)}
+      />
     </div>
   );
 }

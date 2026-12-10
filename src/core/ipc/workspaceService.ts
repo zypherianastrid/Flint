@@ -140,6 +140,14 @@ export async function fetchGitBranch(path: string): Promise<string | null> {
   return 'main';
 }
 
+export async function fetchGitHeadContent(path: string): Promise<string | null> {
+  if (isTauriRuntime()) {
+    const res = await commands.getGitHeadContent(path);
+    if (res.status === 'ok') return res.data;
+  }
+  return null;
+}
+
 export async function computeTextDiffSummary(left: string, right: string): Promise<DiffSummary | null> {
   if (isTauriRuntime()) {
     const res = await commands.computeDiffSummary(left, right);

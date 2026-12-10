@@ -19,6 +19,27 @@ pub struct TerminalExitEvent {
     pub session_id: String,
 }
 
+fn is_allowed_shell_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    matches!(
+        lower.as_str(),
+        "pwsh"
+            | "pwsh.exe"
+            | "powershell"
+            | "powershell.exe"
+            | "cmd"
+            | "cmd.exe"
+            | "bash"
+            | "bash.exe"
+            | "sh"
+            | "zsh"
+            | "fish"
+            | "nu"
+            | "wsl"
+            | "wsl.exe"
+    )
+}
+
 pub fn resolve_default_shell(requested: Option<&str>) -> String {
     if let Some(s) = requested {
         let trimmed = s.trim();
@@ -31,6 +52,52 @@ pub fn resolve_default_shell(requested: Option<&str>) -> String {
     } else {
         std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string())
     }
+}
+
+/// Validates requested shell program against an explicit allowlist and safe path rules.
+pub fn validate_shell_program(requested: Option<&str>) -> Result<String, AppError> {
+    let candidate = resolve_default_shell(requested);
+    if candidate.contains('\0') {
+        return Err(AppError::InvalidPath("Invalid NUL byte in shell name".to_string()));
+    }
+    let path = std::path::Path::new(&candidate);
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| AppError::InvalidPath(format!("Invalid shell executable: {candidate}")))?;
+    if !is_allowed_shell_name(file_name) {
+        return Err(AppError::InvalidPath(format!(
+            "Unsupported or disallowed shell executable: {candidate}"
+        )));
+    }
+    if path.components().count() > 1 {
+        if !path.is_absolute() || !path.is_file() {
+            return Err(AppError::InvalidPath(format!(
+                "Shell path must be an existing absolute executable: {candidate}"
+            )));
+        }
+        return Ok(path.to_string_lossy().into_owned());
+    }
+    // Bare allowlisted shell name: resolve from absolute PATH entries only (never CWD).
+    if let Some(path_var) = std::env::var_os("PATH") {
+        let cwd = std::env::current_dir().ok();
+        for dir in std::env::split_paths(&path_var) {
+            if !dir.is_absolute() || cwd.as_deref() == Some(dir.as_path()) {
+                continue;
+            }
+            let full = dir.join(file_name);
+            if full.is_file() {
+                return Ok(full.to_string_lossy().into_owned());
+            }
+            if cfg!(windows) && !file_name.to_ascii_lowercase().ends_with(".exe") {
+                let exe = dir.join(format!("{file_name}.exe"));
+                if exe.is_file() {
+                    return Ok(exe.to_string_lossy().into_owned());
+                }
+            }
+        }
+    }
+    Ok(file_name.to_string())
 }
 
 /// Spawns a new interactive PTY shell session streaming output via `terminal:data`.
@@ -54,7 +121,7 @@ pub fn terminal_spawn(
         })
         .map_err(|e| AppError::Internal(format!("PTY open failed: {e}")))?;
 
-    let shell_bin = resolve_default_shell(shell.as_deref());
+    let shell_bin = validate_shell_program(shell.as_deref())?;
     let mut cmd = CommandBuilder::new(shell_bin);
     if let Some(dir) = cwd {
         if !dir.trim().is_empty() && std::path::Path::new(&dir).is_dir() {
@@ -195,5 +262,8 @@ mod tests {
         assert_eq!(resolve_default_shell(Some("bash")), "bash");
         assert!(!resolve_default_shell(Some("   ")).is_empty());
         assert!(!resolve_default_shell(None).is_empty());
+        assert!(validate_shell_program(Some("powershell.exe")).is_ok());
+        assert!(validate_shell_program(Some("cmd.exe /c calc")).is_err());
+        assert!(validate_shell_program(Some("./evil.exe")).is_err());
     }
 }

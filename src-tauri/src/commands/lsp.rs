@@ -220,6 +220,7 @@ fn normalize_lsp_language(language_id: &str) -> &str {
 
 fn find_binary_in_path(bin_name: &str) -> Option<PathBuf> {
     let path_var = std::env::var_os("PATH")?;
+    let cwd = std::env::current_dir().ok();
     let candidates: Vec<String> = if cfg!(windows) && !bin_name.ends_with(".exe") && !bin_name.ends_with(".cmd") {
         vec![
             format!("{bin_name}.exe"),
@@ -232,10 +233,14 @@ fn find_binary_in_path(bin_name: &str) -> Option<PathBuf> {
     };
 
     for dir in std::env::split_paths(&path_var) {
+        // Ignore empty, `.`, relative PATH segments, or current working directory to prevent CWD hijacking.
+        if dir.as_os_str().is_empty() || !dir.is_absolute() || cwd.as_deref() == Some(dir.as_path()) {
+            continue;
+        }
         for cand in &candidates {
             let full = dir.join(cand);
             if full.is_file() {
-                return Some(full);
+                return std::fs::canonicalize(&full).ok().or(Some(full));
             }
         }
     }
@@ -510,7 +515,14 @@ pub async fn lsp_start(
         .ok_or_else(|| AppError::NotFound(format!("No built-in LSP configuration for language `{norm_lang}`")))?;
 
     let (bin_path, args, source_tag) = if let Some(cmd_str) = command_override.as_deref().filter(|s| !s.trim().is_empty()) {
-        (PathBuf::from(cmd_str.trim()), spec.args.to_vec(), "override")
+        let trimmed = cmd_str.trim();
+        let override_path = PathBuf::from(trimmed);
+        if !override_path.is_absolute() || !override_path.is_file() {
+            return Err(AppError::InvalidPath(format!(
+                "LSP command override must be an existing absolute executable path: {trimmed}"
+            )));
+        }
+        (std::fs::canonicalize(&override_path).unwrap_or(override_path), spec.args.to_vec(), "override")
     } else if let Some((p, src)) = resolve_server_command(&app, spec) {
         (p, spec.args.to_vec(), src)
     } else {

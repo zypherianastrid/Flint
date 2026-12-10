@@ -1,6 +1,6 @@
 [package]
 name = "flint"
-version = "0.2.0"
+version = "0.3.0"
 description = "A modern, minimalist desktop text and code editor"
 authors = ["Flint"]
 edition = "2021"

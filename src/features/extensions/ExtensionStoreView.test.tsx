@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider } from '../../themes';
 import { ToastProvider } from '../../ui';
@@ -49,12 +50,14 @@ describe('ExtensionStoreView', () => {
       expect(stroke === 'currentColor' || fill === 'currentColor' || fill === 'none').toBe(true);
     });
 
+    expect(container.querySelector('button, input, select, textarea')).toBeNull();
+
     // Each card renders a crisp preview screenshot and clear usage description
     const previews = container.querySelectorAll('[data-preview-kind]');
     expect(previews.length).toBe(BUILTIN_SANDBOX_CATALOG.length);
     expect(container.querySelector('[data-preview-kind="formatter"]')).toBeTruthy();
     expect(container.querySelector('[data-preview-kind="theme"]')).toBeTruthy();
-    expect(container.querySelector('[data-preview-kind="git"]')).toBeTruthy();
+    expect(container.querySelector('[data-preview-kind="csv"]')).toBeTruthy();
     expect(screen.getAllByText(/Formats messy JSON\/TS\/Markdown code cleanly on command/i).length).toBeGreaterThanOrEqual(1);
   });
 
@@ -86,36 +89,37 @@ describe('ExtensionStoreView', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
-  it('filters by text, clears inline, switches runtime scope chips, and supports clear on registry search bar', () => {
+  it('filters by text, clears inline, switches runtime scope chips, and supports clear on registry search bar', async () => {
+    const user = userEvent.setup();
     const { container } = renderView();
 
     const searchLandmarks = container.querySelectorAll('[role="search"]');
     expect(searchLandmarks.length).toBe(2);
 
-    const filterInput = screen.getByLabelText('Filter') as HTMLInputElement;
+    const filterInput = screen.getByRole('searchbox', { name: 'Filter' });
     fireEvent.keyDown(window, { key: '/' });
     expect(document.activeElement).toBe(filterInput);
 
-    fireEvent.change(filterInput, { target: { value: 'dracula' } });
+    await user.type(filterInput, 'dracula');
     expect(screen.getByRole('heading', { name: 'Dracula Official' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'flint-prettier-format' })).toBeNull();
 
     const clearFilterBtn = screen.getByRole('button', { name: 'Clear filter' });
-    fireEvent.click(clearFilterBtn);
-    expect(filterInput.value).toBe('');
+    await user.click(clearFilterBtn);
+    expect(filterInput.textContent).toBe('');
     expect(screen.getByRole('heading', { name: 'flint-prettier-format' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Worker' }));
+    await user.click(screen.getByRole('button', { name: 'Worker' }));
     expect(screen.getByRole('heading', { name: 'flint-prettier-format' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Dracula Official' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.getByRole('heading', { name: 'Dracula Official' })).toBeTruthy();
 
-    const registryInput = screen.getByLabelText('Search Open VSX extensions') as HTMLInputElement;
-    fireEvent.change(registryInput, { target: { value: 'tokyo' } });
-    expect(registryInput.value).toBe('tokyo');
-    fireEvent.click(screen.getByRole('button', { name: 'Clear registry search' }));
-    expect(registryInput.value).toBe('');
+    const registryInput = screen.getByRole('searchbox', { name: 'Search Open VSX extensions' });
+    await user.type(registryInput, 'tokyo');
+    expect(registryInput.textContent).toBe('tokyo');
+    await user.click(screen.getByRole('button', { name: 'Clear registry search' }));
+    expect(registryInput.textContent).toBe('');
   });
 });

@@ -22,6 +22,7 @@ export interface TextInputPrimitiveProps {
   role?: 'textbox' | 'combobox' | 'searchbox' | 'spinbutton';
   isDisabled?: boolean;
   isReadOnly?: boolean;
+  multiline?: boolean;
   className?: string;
   inputClassName?: string;
   id?: string;
@@ -52,6 +53,7 @@ export function TextInputPrimitive({
   role = 'textbox',
   isDisabled = false,
   isReadOnly = false,
+  multiline = false,
   className,
   inputClassName,
   id: providedId,
@@ -89,7 +91,7 @@ export function TextInputPrimitive({
   }, [autoFocus, isDisabled]);
 
   const commitText = (next: string) => {
-    const sanitized = next.replace(/[\r\n]+/g, '');
+    const sanitized = multiline ? next.replace(/\r\n/g, '\n') : next.replace(/[\r\n]+/g, '');
     if (!isControlled) {
       setUncontrolledValue(sanitized);
     }
@@ -99,7 +101,7 @@ export function TextInputPrimitive({
   const handleInput = (e: React.FormEvent<HTMLDivElement>) => {
     if (isDisabled || isReadOnly) return;
     const raw = e.currentTarget.textContent ?? '';
-    const sanitized = raw.replace(/[\r\n]+/g, '');
+    const sanitized = multiline ? raw.replace(/\r\n/g, '\n') : raw.replace(/[\r\n]+/g, '');
     if (raw !== sanitized) {
       e.currentTarget.textContent = sanitized;
     }
@@ -110,7 +112,7 @@ export function TextInputPrimitive({
     if (isDisabled) return;
     onKeyDown?.(e);
     if (e.defaultPrevented) return;
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !multiline) {
       e.preventDefault();
       onEnter?.(currentValue);
       return;
@@ -126,7 +128,8 @@ export function TextInputPrimitive({
       return;
     }
     e.preventDefault();
-    const text = e.clipboardData.getData('text/plain').replace(/[\r\n]+/g, ' ');
+    const rawClip = e.clipboardData.getData('text/plain');
+    const text = multiline ? rawClip.replace(/\r\n/g, '\n') : rawClip.replace(/[\r\n]+/g, ' ');
     const el = editableRef.current;
     if (!el) return;
     const next = (el.textContent ?? '') + text;
@@ -149,7 +152,7 @@ export function TextInputPrimitive({
         tabIndex={isDisabled ? -1 : 0}
         contentEditable={!isDisabled && !isReadOnly}
         suppressContentEditableWarning
-        aria-multiline={role === 'textbox' ? 'false' : undefined}
+        aria-multiline={role === 'textbox' ? (multiline ? 'true' : 'false') : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}

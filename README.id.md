@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.2.0-D97706?style=flat-square" alt="Versi v0.2.0" /></a>
+    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.3.0-D97706?style=flat-square" alt="Versi v0.3.0" /></a>
     <img src="https://img.shields.io/badge/Tauri-v2-24C8D8?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
     <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -21,19 +21,18 @@
   </p>
 </div>
 
-**Flint** (`v0.2.0`) adalah editor teks dan kode desktop modern yang minimalis dan siap produksi, dibangun dengan **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, dan **Rust**. Mengusung desain Graphite & Ember dengan ikon satu-warna dan tipografi IBM Plex, Flint menggabungkan responsivitas editor native yang ringan dengan dukungan ekstensi Open VSX, klien LSP Rust native, serta host ekstensi Node.js sidecar tanpa Electron.
+**Flint** (`v0.3.0`) adalah editor teks dan kode desktop modern yang minimalis dan siap produksi, dibangun dengan **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, dan **Rust**. Mengusung desain Graphite & Ember dengan ikon satu-warna dan tipografi IBM Plex, Flint menggabungkan responsivitas editor native yang ringan dengan dukungan ekstensi Open VSX, klien LSP Rust native, serta host ekstensi Node.js sidecar tanpa Electron.
 
-> **Unduh Installer Windows 64-bit:** Ambil `Flint-x64-setup.exe` (`v0.2.0`) di halaman [Releases](https://github.com/zypherianastrid/Flint/releases).
+> **Unduh Installer Windows 64-bit:** Ambil `Flint-x64-setup.exe` (`v0.3.0`) di halaman [Releases](https://github.com/zypherianastrid/Flint/releases).
 
 ---
 
-## Yang Baru di v0.2.0
+## Yang Baru di v0.3.0
 
-- **Redesign UI Graphite & Ember**: Tata letak baru dengan Activity Rail 48px, pemicu Quick Open di header (`Ctrl+P`), ikon Lucide satu-warna (`currentColor`), font IBM Plex Sans/Mono, dan halaman Welcome baru.
-- **Open VSX Extension Store & Pratinjau Visual**: Jelajahi katalog langsung Open VSX beserta plugin Web Worker sandbox. Setiap ekstensi dilengkapi ikon kategori, penjelasan fungsi, screenshot pratinjau visual interaktif, search bar `36px` hasil redesign `/unslop`, dan filter chip runtime (`All`, `.vsix`, `Worker`, `Sidecar`).
-- **Mesin `.vsix` VS Code (Tanpa Electron)**: Mendukung JSONC + UTF-8 BOM, pewarisan tema `"include"`, terjemahan `package.nls.json`, *semantic token colors*, paket tema multi-varian Light/Dark, serta pencocokan alias snippet.
-- **Klien Language Server (LSP) Rust Native**: Mendeteksi otomatis `rust-analyzer`, `typescript-language-server`, `pyright-langserver`/`pylsp`, `gopls`, dan `clangd`, lengkap dengan diagnostik CodeMirror (`@codemirror/lint`), *hover docs*, *autocomplete*, *Go to Definition* (`F12`), indikator StatusBar, dan tab dock **Problems**.
-- **VS Code Extension Host Node.js Sidecar**: Menjalankan ekstensi `.vsix` berbasis JS melalui shim `require('vscode')` ringan (`ext_host_shim.cjs`) serta modal Webview terisolasi tanpa membundel Electron.
+- **Proteksi Binary, Atomic Save & Hardening Keamanan**: Deteksi biner otomatis berbasis magic-byte & NUL (`BinaryInterstitial` dengan aksi **Open in Hex Inspector** / **Open Anyway as Text**), batas Huge File diturunkan ke `10 MB`, modal **Workspace Trust** sebelum aktivasi Extension Host Node.js, penulisan file atomik lewat temp sibling unik (`sync_all` + `rename`), pengamanan resolusi `PATH` untuk shell/LSP/Node, proteksi symlink & zip-bomb VSIX (`50 MB`), isolasi Markdown DOMPurify + `<iframe sandbox="">`, penguatan CSP, dan reveal jendela utama setelah frame pertama selesai ter-render.
+- **Hierarki Visual 4-Level, Shell Modular & MenuBar**: Dekomposisi `AppShell` menjadi modul terstruktur (`TitleBar` dengan `MenuBar` `File / Edit / View / Tools / Help`, `ActivityBar`, `SidebarContainer` dengan live debounced Ripgrep search `200ms`, `BottomDock` kondisional, `ShellStatusBar` context-aware, `ModalHost`), tangga luminansi 4-level (`--bg-rail` hingga `--el`), serta jangkar visual CodeMirror (gutter border, ikon fold `▾`/`▸`, indent markers, dan bracket-depth coloring).
+- **Hex Data Inspector & Diff Source Picker**: Panel samping **Data Inspector** multi-endian (`Int8`–`Float64`, Binary, ASCII, UTF-8), redup byte `0x00`, dan paginasi `64 KB` pada Hex Viewer; pemilih sumber tab/disk/**Git HEAD** (`git2`) pada Diff Viewer.
+- **Peningkatan Pengaturan, Extension Store & CI**: Tambahan **Live Code Preview** dan perintah instalasi LSP yang dapat disalin di Pengaturan (versi `v0.3.0` di sidebar & tab About), kontrol animasi terpadu, penghapusan seluruh kontrol form HTML native di Extension Store (beserta hash `SHA-256` manifest), dan workflow GitHub Actions di `.github/workflows/ci.yml`.
 
 ---
 
@@ -57,12 +56,12 @@
 
 ### Berkas, Pengodean & Inspeksi Biner
 - **Dukungan Multi-Pengodean (Encoding)**: Deteksi otomatis dan konversi antar `UTF-8`, `UTF-8 with BOM`, `UTF-16 LE`, `UTF-16 BE`, `Windows-1252`, `ISO-8859-1`, `Shift_JIS`, `GBK`, dan `Windows-1251`, serta pergantian *line ending* (`LF`, `CRLF`, `CR`).
-- **Berkas Besar & Hex Viewer**: Mode baca-saja bertahap untuk berkas raksasa dan **Hex Viewer** bawaan dengan kolom offset, byte heksadesimal, dan ASCII.
+- **Berkas Besar, Proteksi Biner & Hex Data Inspector**: Penjaga file biner otomatis, mode baca-saja bertahap `10 MB` untuk berkas raksasa, serta **Hex Viewer** dengan paginasi `64 KB`, redup `0x00`, dan **Data Inspector** Little/Big Endian (`Int8`–`Float64`, Binary, ASCII, UTF-8).
 - **Hot Exit & Pemulihan Sesi**: Menyimpan buffer terbuka dan status workspace secara otomatis antar sesi.
 
 ### Workspace, Diff & Alat Terintegrasi
 - **File Explorer Tervirtualisasi**: Pohon direktori cepat dengan filter instan (`Ctrl+P`), daftar *Open Buffers*, dan sinkronisasi *file watcher* OS.
-- **Diff Viewer**: Bandingkan berkas atau perubahan yang belum disimpan dalam mode **Berdampingan (Side-by-Side)** atau **Sebaris (Inline)**.
+- **Diff Viewer dengan Pemilih Sumber**: Bandingkan tab terbuka, versi disk tersimpan, berkas lokal, atau **Git HEAD** (`git2`) dalam mode **Berdampingan (Side-by-Side)** atau **Sebaris (Inline)**.
 - **Terminal PTY Terintegrasi**: Terminal `xterm.js` berakselerasi WebGL yang terhubung ke Rust `portable-pty` (`powershell.exe` atau profil shell kustom).
 - **Pratinjau Langsung Markdown**: Pratinjau GFM berdampingan lengkap dengan *task list*, tabel, dan blok kode berwarna.
 
@@ -80,7 +79,7 @@
 | :---: | :---: |
 | ![Extension Store Dark](docs/screenshots/extension-store-dark.png) | ![Extension Store Light](docs/screenshots/extension-store-light.png) |
 
-| Detail & Pratinjau Ekstensi | Pengaturan (Plugins, LSP & About v0.2.0) |
+| Detail & Pratinjau Ekstensi | Pengaturan (Plugins, LSP & About v0.3.0) |
 | :---: | :---: |
 | ![Extension Detail](docs/screenshots/extension-detail.png) | ![Settings Dark](docs/screenshots/settings-dark.png) |
 
@@ -103,14 +102,15 @@
 
 ```text
 Flint/
+├── .github/workflows/      # Alur CI (typecheck, vitest, vite build, cargo test)
 ├── docs/screenshots/       # Tangkapan layar dokumentasi
 ├── src/
 │   ├── app/                # Shell aplikasi dan entry utama
 │   ├── ui/                 # Pustaka komponen Graphite yang aksesibel (React Aria + Motion)
 │   ├── themes/             # Tema Dark, Light, AMOLED + runtime override tema .vsix
 │   ├── core/               # Registri perintah, pintasan keyboard, i18n (en/id), host plugin, IPC
-│   ├── features/           # Editor, ekstensi, pengaturan, pencarian, diff, pratinjau, hex, shell, terminal
-│   └── stores/             # State slice Zustand (editor, extension, extHost, lsp, search, settings)
+│   ├── features/           # Editor, ekstensi, pengaturan, pencarian, diff, pratinjau, hex, shell modular, terminal
+│   └── stores/             # State slice Zustand (editor, extension, extHost, lsp, search, settings, trust)
 └── src-tauri/
     └── src/
         ├── commands/       # Perintah IPC Tauri (fs, search, encoding, lsp, extensions, ext_host, terminal)

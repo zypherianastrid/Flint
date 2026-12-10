@@ -1,9 +1,11 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import DOMPurify from 'dompurify';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import { Badge, IconButton, ScrollArea } from '../../ui';
+import { useTheme } from '../../themes';
+import { Badge, IconButton } from '../../ui';
 import styles from './MarkdownPreview.module.css';
 
 export interface MarkdownPreviewProps {
@@ -16,6 +18,7 @@ const VIRTUAL_THRESHOLD_CHARS = 20_000;
 const TARGET_CHUNK_LINES = 64;
 const MAX_CHUNK_LINES = 140;
 const MAX_FENCE_CHUNK_LINES = 320;
+const MAX_PREVIEW_RENDER_CHARS = 250_000;
 
 interface MarkdownChunkDesc {
   start: number;
@@ -109,7 +112,7 @@ export function splitMarkdownIntoChunks(text: string): {
   return { chunks, totalLines };
 }
 
-// [OPTIMASI-#3] Block javascript:/vbscript:/unsafe data URIs in Markdown previews.
+// Block javascript:/vbscript:/unsafe data URIs in Markdown previews.
 function safeMarkdownUrlTransform(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return '';
@@ -131,7 +134,7 @@ const REMARK_PLUGINS = [remarkGfm];
 const REHYPE_PLUGINS = [rehypeHighlight];
 const MD_COMPONENTS = {
   input: (props: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <span className={styles.taskGlyph} aria-hidden="true">
+    <span className="task-glyph" aria-hidden="true">
       {props.checked ? '☑' : '☐'}
     </span>
   ),
@@ -142,78 +145,86 @@ const MD_COMPONENTS = {
   ),
 };
 
-const MemoMarkdownChunk = memo(function MemoMarkdownChunk({ text }: { text: string }) {
-  return (
+function sanitizeMarkdownHtml(markdownSource: string): string {
+  const rawMarkup = renderToStaticMarkup(
     <Markdown
       remarkPlugins={REMARK_PLUGINS}
       rehypePlugins={REHYPE_PLUGINS}
       urlTransform={safeMarkdownUrlTransform}
       components={MD_COMPONENTS}
     >
-      {text}
-    </Markdown>
+      {markdownSource}
+    </Markdown>,
   );
-});
 
-function VirtualizedMarkdownBody({
-  content,
-  chunks,
-}: {
-  content: string;
-  chunks: readonly MarkdownChunkDesc[];
-}) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const virtualizer = useVirtualizer({
-    count: chunks.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: (index) => Math.max(120, (chunks[index]?.lineCount ?? TARGET_CHUNK_LINES) * 26),
-    overscan: 2,
-    initialRect: { width: 520, height: 640 },
+  return DOMPurify.sanitize(rawMarkup, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'textarea', 'select', 'button'],
+    FORBID_ATTR: ['style', 'onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'formaction'],
+    ADD_ATTR: ['target', 'rel'],
   });
-
-  const virtualItems = virtualizer.getVirtualItems();
-
-  return (
-    <div ref={scrollRef} className={styles.virtualScroll}>
-      <div
-        className={styles.body}
-        style={{
-          height: virtualizer.getTotalSize(),
-          position: 'relative',
-          paddingTop: 0,
-          paddingBottom: 0,
-        }}
-      >
-        {virtualItems.map((vRow) => {
-          const chunk = chunks[vRow.index];
-          if (!chunk) return null;
-          return (
-            <div
-              key={`${vRow.index}-${chunk.start}`}
-              data-index={vRow.index}
-              ref={virtualizer.measureElement}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 28,
-                right: 28,
-                transform: `translateY(${vRow.start}px)`,
-                paddingTop: vRow.index === 0 ? 20 : 0,
-                paddingBottom: vRow.index === chunks.length - 1 ? 24 : 0,
-              }}
-            >
-              <MemoMarkdownChunk text={content.slice(chunk.start, chunk.end)} />
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
 }
 
-/** Live GFM + syntax-highlighted Markdown preview with chunked virtualization for 100k-1M+ line buffers. */
+function buildSandboxedDocument(bodyHtml: string, resolvedTheme: 'dark' | 'light' | 'amoled'): string {
+  const isLight = resolvedTheme === 'light';
+  const isAmoled = resolvedTheme === 'amoled';
+  const bg = isLight ? '#FBFBFB' : isAmoled ? '#000000' : '#18181B';
+  const surface = isLight ? '#F3F3F6' : isAmoled ? '#0A0A0B' : '#131316';
+  const raised = isLight ? '#ECECEE' : isAmoled ? '#121214' : '#222227';
+  const border = isLight ? 'rgba(23,23,23,0.1)' : 'rgba(255,255,255,0.08)';
+  const tx = isLight ? '#171717' : '#EDEDED';
+  const txStrong = isLight ? '#09090B' : '#FFFFFF';
+  const ac = '#D97706';
+  const synK = isLight ? '#7C3AED' : '#C4A7F5';
+  const synS = isLight ? '#92400E' : '#F59E0B';
+  const synF = isLight ? '#2563EB' : '#7FA8FF';
+  const synC = isLight ? '#66666D' : '#85858B';
+  const synN = isLight ? '#C2410C' : '#F3A07A';
+  const synT = isLight ? '#15803D' : '#9AD69E';
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: http: data:;" />
+<style>
+  body {
+    margin: 0;
+    padding: 20px 28px;
+    background: ${bg};
+    color: ${tx};
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  h1, h2, h3 { color: ${txStrong}; margin: 18px 0 8px; line-height: 1.3; font-weight: 500; }
+  h1 { font-size: 22px; border-bottom: 1px solid ${border}; padding-bottom: 6px; }
+  h2 { font-size: 18px; }
+  p { margin: 0 0 12px; }
+  a { color: ${ac}; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 12.5px; background: ${raised}; border: 1px solid ${border}; border-radius: 4px; padding: 1px 5px; }
+  pre { background: ${surface}; border: 1px solid ${border}; border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  pre code { border: none; background: transparent; padding: 0; }
+  table { border-collapse: collapse; margin: 12px 0; }
+  th, td { border: 1px solid ${border}; padding: 6px 12px; text-align: left; }
+  th { background: ${surface}; color: ${txStrong}; }
+  .task-glyph { display: inline-block; margin-right: 6px; color: ${ac}; }
+  .hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: ${synK}; }
+  .hljs-string, .hljs-attr, .hljs-attribute { color: ${synS}; }
+  .hljs-title, .hljs-function, .hljs-section { color: ${synF}; }
+  .hljs-comment, .hljs-quote { color: ${synC}; font-style: italic; }
+  .hljs-number, .hljs-literal { color: ${synN}; }
+  .hljs-type, .hljs-class { color: ${synT}; }
+</style>
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+}
+
+/** Live GFM + syntax-highlighted Markdown preview strictly sanitized via DOMPurify inside a zero-privilege sandboxed iframe. */
 export function MarkdownPreview({ title, content, onClose }: MarkdownPreviewProps) {
+  const { resolvedTheme } = useTheme();
   const isLarge = content.length > VIRTUAL_THRESHOLD_CHARS;
   const [renderedContent, setRenderedContent] = useState(content);
 
@@ -229,10 +240,19 @@ export function MarkdownPreview({ title, content, onClose }: MarkdownPreviewProp
   }, [content, isLarge]);
 
   const activeContent = isLarge ? renderedContent : content;
-  const chunked = useMemo(
-    () => (isLarge ? splitMarkdownIntoChunks(activeContent) : null),
+  const totalLines = useMemo(
+    () => (isLarge ? splitMarkdownIntoChunks(activeContent).totalLines : 0),
     [activeContent, isLarge],
   );
+
+  const srcDoc = useMemo(() => {
+    const bounded =
+      activeContent.length > MAX_PREVIEW_RENDER_CHARS
+        ? `${activeContent.slice(0, MAX_PREVIEW_RENDER_CHARS)}\n\n> Preview truncated at 250,000 characters for responsiveness.`
+        : activeContent;
+    const sanitized = sanitizeMarkdownHtml(bounded);
+    return buildSandboxedDocument(sanitized, resolvedTheme);
+  }, [activeContent, resolvedTheme]);
 
   return (
     <section className={styles.container} aria-label="Markdown preview">
@@ -240,21 +260,18 @@ export function MarkdownPreview({ title, content, onClose }: MarkdownPreviewProp
         <div className={styles.titleGroup}>
           <Badge tone="accent">Preview</Badge>
           <span>{title}</span>
-          {chunked ? (
-            <span className={styles.metaTag}>{chunked.totalLines.toLocaleString()} lines</span>
+          {isLarge ? (
+            <span className={styles.metaTag}>{totalLines.toLocaleString()} lines</span>
           ) : null}
         </div>
         <IconButton icon="close" size="sm" label="Close preview" onPress={onClose} />
       </div>
-      {chunked ? (
-        <VirtualizedMarkdownBody content={activeContent} chunks={chunked.chunks} />
-      ) : (
-        <ScrollArea style={{ flex: 1 }}>
-          <div className={styles.body}>
-            <MemoMarkdownChunk text={activeContent} />
-          </div>
-        </ScrollArea>
-      )}
+      <iframe
+        title={`${title} markdown preview`}
+        sandbox=""
+        srcDoc={srcDoc}
+        className={styles.sandboxFrame}
+      />
     </section>
   );
 }

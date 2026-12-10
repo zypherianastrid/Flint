@@ -36,6 +36,7 @@ export interface DocumentTab {
   zoomPct: number;
   sizeBytes: number;
   isHugeFile: boolean;
+  isBinary: boolean;
   bookmarks: number[];
   history: UndoEntry[];
   historyIndex: number;
@@ -103,7 +104,16 @@ export interface EditorStoreState {
     eol: LineEnding;
     sizeBytes: number;
     isHugeFile: boolean;
+    isBinary?: boolean;
   }) => string;
+  replaceTabContentFromRead: (id: string, doc: {
+    content: string;
+    encoding: FileEncoding;
+    eol: LineEnding;
+    sizeBytes: number;
+    isHugeFile: boolean;
+    isBinary: boolean;
+  }) => void;
   setActiveTab: (id: string) => void;
   setSecondaryTab: (id: string | null) => void;
   setSplitMode: (mode: SplitMode, tabId?: string | null) => void;
@@ -149,6 +159,7 @@ function createInitialTab(opts?: {
   eol?: LineEnding;
   sizeBytes?: number;
   isHugeFile?: boolean;
+  isBinary?: boolean;
 }): DocumentTab {
   const title = opts?.title ?? 'untitled-1.txt';
   const content = opts?.content ?? '';
@@ -177,6 +188,7 @@ function createInitialTab(opts?: {
     zoomPct: 100,
     sizeBytes: opts?.sizeBytes ?? fastUtf8ByteLength(content),
     isHugeFile: opts?.isHugeFile ?? false,
+    isBinary: opts?.isBinary ?? false,
     bookmarks: [],
     history:
       content.length > LARGE_HISTORY_THRESHOLD
@@ -266,6 +278,7 @@ export const useEditorStore = create<EditorStoreState>()(
           eol: doc.eol,
           sizeBytes: doc.sizeBytes,
           isHugeFile: doc.isHugeFile,
+          isBinary: doc.isBinary ?? false,
         });
         openedId = tab.id;
         state.tabs.push(tab);
@@ -281,6 +294,20 @@ export const useEditorStore = create<EditorStoreState>()(
       });
       return openedId;
     },
+
+    replaceTabContentFromRead: (id, doc) =>
+      set((state) => {
+        const tab = state.tabs.find((t) => t.id === id);
+        if (!tab) return;
+        tab.content = doc.content;
+        tab.savedContent = doc.content;
+        tab.encoding = doc.encoding;
+        tab.eol = doc.eol;
+        tab.sizeBytes = doc.sizeBytes;
+        tab.isHugeFile = doc.isHugeFile;
+        tab.isBinary = doc.isBinary;
+        tab.isDirty = false;
+      }),
 
     setActiveTab: (id) =>
       set((state) => {
@@ -635,6 +662,7 @@ export const useEditorStore = create<EditorStoreState>()(
             zoomPct: t.zoomPct,
             sizeBytes: fastUtf8ByteLength(t.content),
             isHugeFile: false,
+            isBinary: false,
             bookmarks: [...t.bookmarks],
             history: [
               {

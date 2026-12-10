@@ -8,8 +8,9 @@ use tauri::{Emitter, Manager, State};
 
 use crate::error::AppError;
 use crate::services::workspace::{
-    create_entry_on_disk, diff_text_summary, discover_git_branch, list_directory_entries,
-    move_entry_to_trash, rename_entry_on_disk, DiffSummary, WorkspaceEntry,
+    atomic_write_bytes, create_entry_on_disk, diff_text_summary, discover_git_branch,
+    get_git_head_file_content, list_directory_entries, move_entry_to_trash, rename_entry_on_disk,
+    DiffSummary, WorkspaceEntry,
 };
 use crate::state::{ActiveWatcher, AppState};
 
@@ -52,6 +53,13 @@ pub fn delete_fs_entry(path: String) -> Result<(), AppError> {
 #[specta::specta]
 pub fn get_git_branch(path: String) -> Result<Option<String>, AppError> {
     Ok(discover_git_branch(Path::new(&path)))
+}
+
+/// Reads the tracked `HEAD` version of a file from Git history, if present.
+#[tauri::command]
+#[specta::specta]
+pub fn get_git_head_content(path: String) -> Result<Option<String>, AppError> {
+    get_git_head_file_content(Path::new(&path))
 }
 
 /// Computes diff summary & unified patch via the Rust `similar` crate.
@@ -148,11 +156,5 @@ pub fn load_session_state(app: tauri::AppHandle) -> Result<Option<String>, AppEr
 pub fn save_session_state(app: tauri::AppHandle, content: String) -> Result<(), AppError> {
     let _: serde_json::Value = serde_json::from_str(&content)?;
     let path = session_file_path(&app)?;
-    let tmp = path.with_extension("json.tmp");
-    std::fs::write(&tmp, content.as_bytes())?;
-    if path.exists() {
-        std::fs::remove_file(&path)?;
-    }
-    std::fs::rename(&tmp, &path)?;
-    Ok(())
+    atomic_write_bytes(&path, content.as_bytes())
 }

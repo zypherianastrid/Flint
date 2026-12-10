@@ -5,22 +5,38 @@ import { WebglAddon } from '@xterm/addon-webgl';
 import '@xterm/xterm/css/xterm.css';
 import { spawnTerminalSession, type PtyHandle } from '../../core/ipc/terminalService';
 import { useTheme } from '../../themes';
-import { Badge, IconButton } from '../../ui';
+import { Badge, Button, Icon, IconButton } from '../../ui';
 import styles from './TerminalPanel.module.css';
 
 export interface TerminalPanelProps {
   shell?: string;
   cwd?: string | null;
   fontSize?: number;
+  onSwitchShell?: (shell: string) => void;
   onClose: () => void;
 }
 
+type TerminalStatus = 'connecting' | 'connected' | 'exited' | 'error';
+
 /** Integrated PTY terminal panel powered by @xterm/xterm + @xterm/addon-fit + @xterm/addon-webgl. */
-export function TerminalPanel({ shell, cwd, fontSize = 13, onClose }: TerminalPanelProps) {
+export function TerminalPanel({
+  shell,
+  cwd,
+  fontSize = 13,
+  onSwitchShell,
+  onClose,
+}: TerminalPanelProps) {
   const { resolvedTheme, accent } = useTheme();
   const hostRef = useRef<HTMLDivElement>(null);
   const ptyRef = useRef<PtyHandle | null>(null);
-  const [exited, setExited] = useState(false);
+  const [activeShell, setActiveShell] = useState(shell || 'powershell.exe');
+  const [status, setStatus] = useState<TerminalStatus>('connecting');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
+
+  useEffect(() => {
+    setActiveShell(shell || 'powershell.exe');
+  }, [shell]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -30,14 +46,17 @@ export function TerminalPanel({ shell, cwd, fontSize = 13, onClose }: TerminalPa
     let fit: FitAddon | null = null;
     let disposed = false;
 
+    setStatus('connecting');
+    setErrorMsg(null);
+
     try {
       term = new Terminal({
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'IBM Plex Mono, JetBrains Mono, monospace',
         fontSize,
         cursorBlink: true,
         theme: {
-          background: resolvedTheme === 'light' ? '#FAFAFB' : resolvedTheme === 'amoled' ? '#000000' : '#0F1115',
-          foreground: resolvedTheme === 'light' ? '#1B1F27' : '#E6E8EB',
+          background: resolvedTheme === 'light' ? '#FBFBFB' : resolvedTheme === 'amoled' ? '#000000' : '#18181B',
+          foreground: resolvedTheme === 'light' ? '#171717' : '#EDEDED',
           cursor: accent,
         },
       });
@@ -54,19 +73,30 @@ export function TerminalPanel({ shell, cwd, fontSize = 13, onClose }: TerminalPa
       const cols = term.cols || 80;
       const rows = term.rows || 14;
       void spawnTerminalSession({
-        shell,
+        shell: activeShell,
         cwd,
         cols,
         rows,
         onData: (chunk) => term?.write(chunk),
-        onExit: () => setExited(true),
-      }).then((handle) => {
-        if (disposed) {
-          void handle.kill();
-          return;
-        }
-        ptyRef.current = handle;
-      });
+        onExit: () => {
+          if (!disposed) setStatus('exited');
+        },
+      })
+        .then((handle) => {
+          if (disposed) {
+            void handle.kill();
+            return;
+          }
+          ptyRef.current = handle;
+          setStatus('connected');
+          setErrorMsg(null);
+        })
+        .catch((err) => {
+          if (disposed) return;
+          const msg = err instanceof Error ? err.message : String(err);
+          setStatus('error');
+          setErrorMsg(msg || 'Failed to spawn shell PTY process.');
+        });
 
       term.onData((data) => {
         void ptyRef.current?.write(data);
@@ -93,24 +123,70 @@ export function TerminalPanel({ shell, cwd, fontSize = 13, onClose }: TerminalPa
         ptyRef.current = null;
         term?.dispose();
       };
-    } catch {
+    } catch (err) {
       // Fallback for jsdom unit tests where HTMLCanvasElement context is unimplemented
+      if (!disposed) {
+        setStatus('error');
+        setErrorMsg(err instanceof Error ? err.message : 'Terminal renderer unavailable');
+      }
       return () => {
         disposed = true;
       };
     }
-  }, [shell, cwd, fontSize, resolvedTheme, accent]);
+  }, [activeShell, cwd, fontSize, resolvedTheme, accent, retryNonce]);
+
+  const handleReconnect = () => {
+    setRetryNonce((n) => n + 1);
+  };
+
+  const handleSwitchToCmd = () => {
+    setActiveShell('cmd.exe');
+    onSwitchShell?.('cmd.exe');
+    setRetryNonce((n) => n + 1);
+  };
 
   return (
     <section className={styles.wrapper} aria-label="Integrated terminal">
       <div className={styles.header}>
         <div className={styles.titleGroup}>
-          <Badge tone="accent">TERMINAL</Badge>
-          <span>{shell || 'powershell.exe'}</span>
-          {exited ? <Badge tone="danger">Exited</Badge> : null}
+          <Badge tone="accent">Terminal</Badge>
+          <span>{activeShell}</span>
+          {status === 'error' ? <Badge tone="danger">Disconnected</Badge> : null}
+          {status === 'exited' ? <Badge tone="danger">Exited</Badge> : null}
+          {status === 'connecting' ? <Badge>Connecting…</Badge> : null}
         </div>
-        <IconButton icon="close" size="sm" label="Close terminal" onPress={onClose} />
+        <div className={styles.headerActions}>
+          <IconButton icon="refresh" size="sm" label="Restart terminal" onPress={handleReconnect} />
+          <IconButton icon="close" size="sm" label="Close terminal" onPress={onClose} />
+        </div>
       </div>
+
+      {status === 'error' || status === 'exited' ? (
+        <div className={styles.diagnosticBanner} role="alert">
+          <div className={styles.diagnosticText}>
+            <Icon name="alert" size={16} />
+            <div>
+              <div className={styles.diagnosticTitle}>
+                {status === 'error' ? 'Terminal session disconnected' : 'Shell process exited'}
+              </div>
+              <div className={styles.diagnosticDesc}>
+                {errorMsg || `The shell (${activeShell}) closed or failed to attach to Windows ConPTY.`}
+              </div>
+            </div>
+          </div>
+          <div className={styles.diagnosticActions}>
+            <Button size="sm" variant="primary" leftIcon="refresh" onPress={handleReconnect}>
+              Reconnect
+            </Button>
+            {activeShell.toLowerCase() !== 'cmd.exe' ? (
+              <Button size="sm" onPress={handleSwitchToCmd}>
+                Switch to cmd.exe
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <div ref={hostRef} className={styles.xtermHost} data-testid="terminal-host" />
     </section>
   );

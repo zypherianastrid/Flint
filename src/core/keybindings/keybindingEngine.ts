@@ -68,10 +68,28 @@ export function toTinykeysPattern(humanShortcut: string): string {
     .join(' ');
 }
 
-/** Formats canonical shortcut (`Ctrl+Shift+P`) into crisp display badge text (`Ctrl Shift P`). */
+const DISPLAY_KEY_MAP: Record<string, string> = {
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  Escape: 'Esc',
+  Backspace: '⌫',
+  Delete: 'Del',
+};
+
+/** Formats canonical shortcut (`Ctrl+Shift+P`) into crisp display badge text (`Ctrl Shift P`, `Alt ↑`). */
 export function formatShortcutDisplay(shortcut: string | null | undefined): string {
   if (!shortcut) return '—';
-  return shortcut.replace(/\+/g, ' ');
+  return shortcut
+    .split(/\s+/)
+    .map((chord) =>
+      chord
+        .split('+')
+        .map((part) => DISPLAY_KEY_MAP[part] ?? part)
+        .join(' '),
+    )
+    .join(' ');
 }
 
 /** Converts a browser KeyboardEvent into a canonical human shortcut string, ignoring lone modifiers. */

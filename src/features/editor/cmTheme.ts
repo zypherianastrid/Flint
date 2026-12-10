@@ -51,24 +51,39 @@ export function buildFlintCmTheme(fontSizePx: number, isDark: boolean): Extensio
       '.cm-gutters': {
         backgroundColor: 'var(--bg-lowest)',
         color: 'var(--tx-gutter)',
-        border: 'none',
+        borderRight: '1px solid var(--bd)',
         paddingLeft: '6px',
         userSelect: 'none',
       },
       '.cm-lineNumbers .cm-gutterElement': {
-        minWidth: '40px',
+        minWidth: '42px',
         paddingRight: '12px',
         textAlign: 'right',
         fontVariantNumeric: 'tabular-nums',
       },
       '.cm-activeLineGutter': {
         backgroundColor: 'var(--line-active)',
-        color: 'var(--tx-sec)',
+        color: 'var(--tx-strong)',
+        boxShadow: 'inset 2px 0 0 var(--ac)',
       },
       '.cm-foldGutter .cm-gutterElement': {
-        width: '14px',
+        width: '16px',
         color: 'var(--tx-dim)',
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
       },
+      '.cm-foldGutter .cm-gutterElement:hover': {
+        color: 'var(--tx-strong)',
+      },
+      '.cm-indentation-marker': {
+        '--indent-marker-bg-color': 'var(--bd)',
+        '--indent-marker-active-bg-color': 'rgba(217, 119, 6, 0.42)',
+      },
+      '.cm-bracket-depth-0': { color: 'var(--syn-s)' },
+      '.cm-bracket-depth-1': { color: 'var(--syn-k)' },
+      '.cm-bracket-depth-2': { color: 'var(--syn-f)' },
       '.cm-bookmark-gutter': {
         width: '14px',
         cursor: 'pointer',

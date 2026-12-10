@@ -45,6 +45,19 @@ export async function pickAndOpenFile(): Promise<FileReadResult | null> {
     const [handle] = await picker();
     if (!handle) return null;
     const file = await handle.getFile();
+    const slice = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
+    const hasNul = slice.some((b) => b === 0);
+    if (hasNul) {
+      return {
+        path: file.name,
+        content: '',
+        encoding: 'utf8',
+        eol: 'LF',
+        size_bytes: file.size,
+        is_huge_file: file.size >= 10 * 1024 * 1024,
+        is_binary: true,
+      };
+    }
     const content = await file.text();
     return {
       path: file.name,
@@ -52,18 +65,30 @@ export async function pickAndOpenFile(): Promise<FileReadResult | null> {
       encoding: 'utf8',
       eol: content.includes('\r\n') ? 'CRLF' : 'LF',
       size_bytes: file.size,
-      is_huge_file: false,
+      is_huge_file: file.size >= 10 * 1024 * 1024,
+      is_binary: false,
     };
   }
   return null;
 }
 
-export async function readFileByPath(path: string): Promise<FileReadResult> {
-  const res = await commands.readFileText(path);
+export async function readFileByPath(path: string, forceText = false): Promise<FileReadResult> {
+  const res = forceText
+    ? await commands.readFileTextForce(path, true)
+    : await commands.readFileText(path);
   if (res.status === 'error') {
     throw new Error(res.error.message);
   }
   return res.data;
+}
+
+export function revealMainWindowAfterPaint(): void {
+  if (!isTauriRuntime() || typeof window === 'undefined') return;
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      void getCurrentWindow().show().catch(() => {});
+    });
+  });
 }
 
 export async function saveFileDocument(params: {

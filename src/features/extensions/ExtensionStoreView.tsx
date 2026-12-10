@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import type { InstalledExtensionRecord, VscodeExtensionSummary } from '../../core/ipc/bindings';
+import { computeHashDigest } from '../../core/ipc/fileService';
 import {
   BUILTIN_SANDBOX_CATALOG,
   toVscodeThemeOverride,
@@ -9,6 +10,7 @@ import {
 } from '../../stores/extensionStore';
 import { useTheme } from '../../themes';
 import { Button, Icon, Kbd, Modal, Spinner, useToast } from '../../ui';
+import { TextInputPrimitive } from '../../ui/TextField/TextInputPrimitive';
 import {
   describeExtensionUsage,
   ExtensionPreviewShot,
@@ -82,10 +84,21 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
   const [inspectManifestTarget, setInspectManifestTarget] = useState<string | null>(null);
   const [manifestModalOpen, setManifestModalOpen] = useState(false);
   const [manifestInput, setManifestInput] = useState(SAMPLE_MANIFEST);
+  const [manifestSha256, setManifestSha256] = useState('');
   const [runtimeScope, setRuntimeScope] = useState<'all' | 'theme-snippet' | 'worker-native' | 'sidecar'>('all');
   const filterInputId = useId();
   const registrySearchId = useId();
-  const filterInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!manifestModalOpen) return;
+    let active = true;
+    void computeHashDigest('sha256', manifestInput).then((digest) => {
+      if (active) setManifestSha256(digest);
+    });
+    return () => {
+      active = false;
+    };
+  }, [manifestModalOpen, manifestInput]);
 
   useEffect(() => {
     void hydrateInstalled();
@@ -109,11 +122,11 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
         return;
       }
       e.preventDefault();
-      filterInputRef.current?.focus();
+      document.getElementById(filterInputId)?.focus();
     };
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
-  }, [selectedExtensionId]);
+  }, [selectedExtensionId, filterInputId]);
 
   const installedMap = useMemo(
     () => new Map<string, InstalledExtensionRecord>(installed.map((rec) => [rec.id, rec])),
@@ -149,9 +162,6 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
         if (activeCategory === 'formatters') {
           return item.categories.some((c) => /format|language|lint/i.test(c)) || item.compatibility === 'worker-native';
         }
-        if (activeCategory === 'git') {
-          return item.categories.some((c) => /scm|git/i.test(c)) || item.id.toLowerCase().includes('git');
-        }
         return true;
       });
     }
@@ -183,7 +193,6 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
       formatters: catalog.filter(
         (c) => c.compatibility === 'worker-native' || c.categories.some((x) => /format|language|lint/i.test(x)),
       ).length,
-      git: catalog.filter((c) => c.categories.some((x) => /scm|git/i.test(x)) || c.id.includes('git')).length,
     }),
     [catalog, installed],
   );
@@ -262,14 +271,21 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
       <div className={styles.rootDetail} data-testid="extension-detail-view">
         <div className={styles.detailWrap}>
           <div>
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               className={styles.backBtn}
               onClick={() => void selectExtension(null)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  void selectExtension(null);
+                }
+              }}
             >
               <Icon name="arrow-left" size={16} />
               <span>Back to Extension Store</span>
-            </button>
+            </div>
           </div>
 
           <header className={styles.detailHero}>
@@ -367,11 +383,18 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
                 {installedRec.themes.map((variant, idx) => {
                   const isActive = activeVscodeThemeId === variant.id;
                   return (
-                    <button
+                    <div
                       key={variant.id}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
                       className={clsx(styles.variantBtn, isActive && styles.variantBtnActive)}
                       onClick={() => handleApplyTheme(installedRec, idx)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleApplyTheme(installedRec, idx);
+                        }
+                      }}
                     >
                       <span
                         className={styles.variantSwatch}
@@ -380,7 +403,7 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
                       />
                       <span>{variant.label}</span>
                       <span className={styles.versionMono}>{variant.ui_theme}</span>
-                    </button>
+                    </div>
                   );
                 })}
                 {installedRec.themes.some((t) => t.id === activeVscodeThemeId) ? (
@@ -399,36 +422,54 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
           ) : null}
 
           <div role="tablist" aria-label="Extension sections" className={styles.detailTabs}>
-            <button
-              type="button"
+            <div
               role="tab"
+              tabIndex={0}
               aria-selected={detailTab === 'readme'}
               className={clsx(styles.detailTabBtn, detailTab === 'readme' && styles.detailTabBtnActive)}
               onClick={() => setDetailTab('readme')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setDetailTab('readme');
+                }
+              }}
             >
               <Icon name="file" size={15} />
               <span>README</span>
-            </button>
-            <button
-              type="button"
+            </div>
+            <div
               role="tab"
+              tabIndex={0}
               aria-selected={detailTab === 'permissions'}
               className={clsx(styles.detailTabBtn, detailTab === 'permissions' && styles.detailTabBtnActive)}
               onClick={() => setDetailTab('permissions')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setDetailTab('permissions');
+                }
+              }}
             >
               <Icon name="shield" size={15} />
               <span>Permissions ({permissions.length})</span>
-            </button>
-            <button
-              type="button"
+            </div>
+            <div
               role="tab"
+              tabIndex={0}
               aria-selected={detailTab === 'changelog'}
               className={clsx(styles.detailTabBtn, detailTab === 'changelog' && styles.detailTabBtnActive)}
               onClick={() => setDetailTab('changelog')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setDetailTab('changelog');
+                }
+              }}
             >
               <Icon name="history" size={15} />
               <span>Versions</span>
-            </button>
+            </div>
           </div>
 
           <div className={styles.detailBodyGrid}>
@@ -516,12 +557,11 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
     );
   }
 
-  const categoryItems: Array<{ id: ExtensionCategory; label: string; icon: 'grid' | 'success' | 'palette' | 'code' | 'git-branch'; count: number }> = [
+  const categoryItems: Array<{ id: ExtensionCategory; label: string; icon: 'grid' | 'success' | 'palette' | 'code'; count: number }> = [
     { id: 'all', label: 'All extensions', icon: 'grid', count: counts.all },
     { id: 'installed', label: 'Installed', icon: 'success', count: counts.installed },
     { id: 'themes', label: 'Themes & Snippets', icon: 'palette', count: counts.themes },
     { id: 'formatters', label: 'Formatters & LSP', icon: 'code', count: counts.formatters },
-    { id: 'git', label: 'Git & Diff', icon: 'git-branch', count: counts.git },
   ];
 
   return (
@@ -529,61 +569,68 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
       <aside className={styles.sidebar} aria-label="Installed and categories">
         <div role="search" className={styles.filterGroup} aria-label="Filter extension catalog">
           <div className={styles.filterHeaderRow}>
-            <label htmlFor={filterInputId} className={styles.sectionLabel}>
+            <span id={filterInputId + '-lbl'} className={styles.sectionLabel}>
               Filter
-            </label>
+            </span>
             <div className={styles.filterHeaderMeta}>
               <span className={styles.countMono}>
                 {visibleExtensions.length}/{counts.all}
               </span>
               {filterText || runtimeScope !== 'all' ? (
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   className={styles.filterResetBtn}
                   onClick={() => {
                     setFilterText('');
                     setRuntimeScope('all');
                   }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setFilterText('');
+                      setRuntimeScope('all');
+                    }
+                  }}
                 >
                   Reset
-                </button>
+                </div>
               ) : null}
             </div>
           </div>
 
           <div className={styles.filterShell}>
             <Icon name="filter" size={15} className={styles.filterLeadingIcon} />
-            <input
-              ref={filterInputRef}
+            <TextInputPrimitive
               id={filterInputId}
-              type="search"
+              role="searchbox"
+              ariaLabel="Filter"
               className={styles.filterFieldInput}
               placeholder="Name, ID, or scope"
-              spellCheck={false}
-              autoCapitalize="none"
-              autoCorrect="off"
-              enterKeyHint="search"
               value={filterText}
-              onChange={(e) => setFilterText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape' && filterText) {
-                  e.preventDefault();
-                  setFilterText('');
-                }
-              }}
+              onChange={(val) => setFilterText(val)}
+              onEscape={() => filterText && setFilterText('')}
             />
             {filterText.length > 0 ? (
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 className={styles.inlineClearBtn}
                 aria-label="Clear filter"
                 onClick={() => {
                   setFilterText('');
-                  filterInputRef.current?.focus();
+                  document.getElementById(filterInputId)?.focus();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setFilterText('');
+                    document.getElementById(filterInputId)?.focus();
+                  }
                 }}
               >
                 <Icon name="close" size={14} />
-              </button>
+              </div>
             ) : (
               <Kbd size="sm">/</Kbd>
             )}
@@ -598,15 +645,22 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
                 { id: 'sidecar', label: 'Sidecar' },
               ] as const
             ).map((scope) => (
-              <button
+              <div
                 key={scope.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 aria-pressed={runtimeScope === scope.id}
                 className={clsx(styles.scopeChip, runtimeScope === scope.id && styles.scopeChipActive)}
                 onClick={() => setRuntimeScope(scope.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setRuntimeScope(scope.id);
+                  }
+                }}
               >
                 {scope.label}
-              </button>
+              </div>
             ))}
           </div>
         </div>
@@ -614,18 +668,25 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
         <section className={styles.sidebarSection}>
           <span className={styles.sectionLabel}>Categories</span>
           {categoryItems.map((cat) => (
-            <button
+            <div
               key={cat.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               className={clsx(styles.categoryBtn, activeCategory === cat.id && styles.categoryBtnActive)}
               onClick={() => setCategory(cat.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setCategory(cat.id);
+                }
+              }}
             >
               <span className={styles.categoryLeft}>
                 <Icon name={cat.icon} size={15} />
                 <span>{cat.label}</span>
               </span>
               <span className={styles.countMono}>{cat.count}</span>
-            </button>
+            </div>
           ))}
         </section>
 
@@ -633,18 +694,25 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
           <span className={styles.sectionLabel}>Installed ({installed.length})</span>
           <div className={styles.installedMiniList}>
             {installed.map((rec) => (
-              <button
+              <div
                 key={rec.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 className={styles.installedMiniItem}
                 onClick={() => void selectExtension(rec.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    void selectExtension(rec.id);
+                  }
+                }}
               >
                 <span className={styles.installedMiniLeft}>
                   <Icon name={rec.themes.length > 0 ? 'palette' : 'extension'} size={14} />
                   <span className={styles.installedMiniName}>{rec.display_name}</span>
                 </span>
                 <span className={styles.versionMono}>{rec.version}</span>
-              </button>
+              </div>
             ))}
           </div>
         </section>
@@ -694,50 +762,41 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
         </header>
 
         <div role="search" aria-label="Open VSX registry search">
-          <form
-            className={styles.searchBarRow}
-            onSubmit={(e) => {
-              e.preventDefault();
-              void searchCatalog(searchQuery, activeCategory);
-            }}
-          >
-            <label htmlFor={registrySearchId} className={styles.visuallyHidden}>
-              Search Open VSX extensions
-            </label>
+          <div className={styles.searchBarRow}>
             <div className={styles.registrySearchShell}>
               <Icon name="search" size={16} className={styles.registrySearchIcon} />
-              <input
+              <TextInputPrimitive
                 id={registrySearchId}
-                type="search"
+                role="searchbox"
+                ariaLabel="Search Open VSX extensions"
                 className={styles.registryInput}
                 placeholder="Search Open VSX extensions or namespace"
-                spellCheck={false}
-                autoCapitalize="none"
-                autoCorrect="off"
-                enterKeyHint="search"
                 value={searchQuery}
-                onChange={(e) => {
-                  const val = e.target.value;
+                onChange={(val) => {
                   useExtensionStore.setState({ searchQuery: val });
                 }}
-                onKeyDown={(e) => {
-                  if (e.nativeEvent.isComposing) return;
-                  if (e.key === 'Escape' && searchQuery) {
-                    e.preventDefault();
-                    useExtensionStore.setState({ searchQuery: '' });
-                  }
+                onEnter={() => void searchCatalog(searchQuery, activeCategory)}
+                onEscape={() => {
+                  if (searchQuery) useExtensionStore.setState({ searchQuery: '' });
                 }}
               />
               <div className={styles.registryTrailingSlot}>
                 {searchQuery.length > 0 ? (
-                  <button
-                    type="button"
+                  <div
+                    role="button"
+                    tabIndex={0}
                     className={styles.inlineClearBtn}
                     aria-label="Clear registry search"
                     onClick={() => useExtensionStore.setState({ searchQuery: '' })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        useExtensionStore.setState({ searchQuery: '' });
+                      }
+                    }}
                   >
                     <Icon name="close" size={14} />
-                  </button>
+                  </div>
                 ) : null}
                 <Kbd size="sm">Enter</Kbd>
               </div>
@@ -779,7 +838,7 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
                 </>
               )}
             </div>
-          </form>
+          </div>
         </div>
 
         {errorMessage ? (
@@ -793,11 +852,18 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
               <article key={item.id} className={styles.card} data-extension-id={item.id}>
                 <div>
                   <div className={styles.cardTop}>
-                    <button
-                      type="button"
+                    <div
+                      role="button"
+                      tabIndex={0}
                       className={styles.cardIdentity}
                       aria-label={`Open ${item.display_name} details`}
                       onClick={() => void selectExtension(item.id, item)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          void selectExtension(item.id, item);
+                        }
+                      }}
                     >
                       <div className={styles.cardIconBox}>
                         <Icon name={resolveExtensionIcon(item)} size={18} />
@@ -812,7 +878,7 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
                           {item.download_count > 0 ? ` · ${formatInstalls(item.download_count)} installs` : ''}
                         </p>
                       </div>
-                    </button>
+                    </div>
 
                     <span
                       className={clsx(
@@ -837,14 +903,21 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
                   {inst && inst.themes.length > 1 ? (
                     <div className={styles.cardVariantsRow}>
                       {inst.themes.map((variant, idx) => (
-                        <button
+                        <div
                           key={variant.id}
-                          type="button"
+                          role="button"
+                          tabIndex={0}
                           className={clsx(
                             styles.variantBtn,
                             activeVscodeThemeId === variant.id && styles.variantBtnActive,
                           )}
                           onClick={() => handleApplyTheme(inst, idx)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleApplyTheme(inst, idx);
+                            }
+                          }}
                         >
                           <span
                             className={styles.variantSwatch}
@@ -852,7 +925,7 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
                             aria-hidden="true"
                           />
                           <span>{variant.label}</span>
-                        </button>
+                        </div>
                       ))}
                     </div>
                   ) : null}
@@ -935,11 +1008,21 @@ export function ExtensionStoreView({ onBackToEditor }: ExtensionStoreViewProps) 
           </>
         }
       >
-        <textarea
+        <div className={styles.manifestNotice}>
+          Review manifest permissions before installing. Worker extensions execute in an isolated
+          Web Worker without network access.
+          {manifestSha256 ? (
+            <div className={styles.versionMono} style={{ marginTop: 4 }}>
+              SHA-256: {manifestSha256.slice(0, 24)}…
+            </div>
+          ) : null}
+        </div>
+        <TextInputPrimitive
+          multiline
+          ariaLabel="Extension JSON manifest"
           className={styles.manifestTextarea}
           value={manifestInput}
-          onChange={(e) => setManifestInput(e.target.value)}
-          aria-label="Extension JSON manifest"
+          onChange={setManifestInput}
         />
       </Modal>
     </div>

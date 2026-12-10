@@ -5,7 +5,7 @@ import { ThemeProvider } from '../../themes';
 import { MarkdownPreview, splitMarkdownIntoChunks } from './MarkdownPreview';
 
 describe('MarkdownPreview', () => {
-  it('renders GFM markdown including task lists without emitting native input/checkbox elements', async () => {
+  it('renders GFM markdown inside a strict sandboxed iframe with DOMPurify XSS sanitization', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
 
@@ -13,15 +13,25 @@ describe('MarkdownPreview', () => {
       <ThemeProvider>
         <MarkdownPreview
           title="README.md"
-          content={'# Flint\n\n- [x] Phase 6\n- [ ] Ship\n\n| Key | Val |\n| --- | --- |\n| a | 1 |\n'}
+          content={
+            '# Flint\n\n- [x] Phase 6\n- [ ] Ship\n\n[bad](javascript:alert(1))\n\n<img src="x" onerror="alert(2)" />\n\n| Key | Val |\n| --- | --- |\n| a | 1 |\n'
+          }
           onClose={onClose}
         />
       </ThemeProvider>,
     );
 
     expect(container.querySelector('button, input, select, textarea')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Flint' })).toBeInTheDocument();
-    expect(screen.getByText('Phase 6')).toBeInTheDocument();
+    const iframe = screen.getByTitle('README.md markdown preview') as HTMLIFrameElement;
+    expect(iframe).toHaveAttribute('sandbox', '');
+    const srcDoc = iframe.getAttribute('srcdoc') ?? '';
+    expect(srcDoc).toContain('<h1');
+    expect(srcDoc).toContain('Flint');
+    expect(srcDoc).toContain('Phase 6');
+    expect(srcDoc).not.toContain('javascript:');
+    expect(srcDoc).not.toMatch(/<img\b|<script\b/i);
+    const parsed = new DOMParser().parseFromString(srcDoc, 'text/html');
+    expect(parsed.querySelectorAll('img, script, [onerror], [onload]')).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: 'Close preview' }));
     expect(onClose).toHaveBeenCalledTimes(1);

@@ -17,7 +17,6 @@
     "dialog:default",
     "store:default",
     "window-state:default",
-    "global-shortcut:default",
     "log:default",
     "os:default",
     "clipboard-manager:default",

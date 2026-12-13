@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.3.0-D97706?style=flat-square" alt="Versi v0.3.0" /></a>
+    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.3.1-D97706?style=flat-square" alt="Versi v0.3.1" /></a>
     <img src="https://img.shields.io/badge/Tauri-v2-24C8D8?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
     <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -21,13 +21,18 @@
   </p>
 </div>
 
-**Flint** (`v0.3.0`) adalah editor teks dan kode desktop modern yang minimalis dan siap produksi, dibangun dengan **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, dan **Rust**. Mengusung desain Graphite & Ember dengan ikon satu-warna dan tipografi IBM Plex, Flint menggabungkan responsivitas editor native yang ringan dengan dukungan ekstensi Open VSX, klien LSP Rust native, serta host ekstensi Node.js sidecar tanpa Electron.
+**Flint** (`v0.3.1`) adalah editor teks dan kode desktop modern yang minimalis dan siap produksi, dibangun dengan **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, dan **Rust**. Mengusung desain Graphite & Ember dengan ikon satu-warna dan tipografi IBM Plex, Flint menggabungkan responsivitas editor native yang ringan dengan dukungan ekstensi Open VSX, klien LSP Rust native, serta host ekstensi Node.js sidecar tanpa Electron.
 
-> **Unduh Installer Windows 64-bit:** Ambil `Flint-x64-setup.exe` (`v0.3.0`) di halaman [Releases](https://github.com/zypherianastrid/Flint/releases).
+> **Unduh Installer Windows 64-bit:** Ambil `Flint-x64-setup.exe` (`v0.3.1`) di halaman [Releases](https://github.com/zypherianastrid/Flint/releases).
 
 ---
 
-## Yang Baru di v0.3.0
+## Yang Baru di v0.3.1
+
+- **Ikon & Logo Flint Tanpa Border**: Menghapus *border width* / garis tepi luar pada logo kristal Flint di seluruh tempat (`BrandLogo`, `WelcomeView`, `public/logo.svg`, `src-tauri/icons/logo.svg`, serta seluruh ikon aplikasi desktop `icon.ico`, `icon.icns`, dan PNG).
+- **Sinkronisasi Versi & Pengaturan**: Memperbarui versi aplikasi di seluruh konfigurasi serta tampilan tab **About** dan footer sidebar **Pengaturan** menjadi `v0.3.1`.
+
+### Sebelumnya di v0.3.0
 
 - **Proteksi Binary, Atomic Save & Hardening Keamanan**: Deteksi biner otomatis berbasis magic-byte & NUL (`BinaryInterstitial` dengan aksi **Open in Hex Inspector** / **Open Anyway as Text**), batas Huge File diturunkan ke `10 MB`, modal **Workspace Trust** sebelum aktivasi Extension Host Node.js, penulisan file atomik lewat temp sibling unik (`sync_all` + `rename`), pengamanan resolusi `PATH` untuk shell/LSP/Node, proteksi symlink & zip-bomb VSIX (`50 MB`), isolasi Markdown DOMPurify + `<iframe sandbox="">`, penguatan CSP, dan reveal jendela utama setelah frame pertama selesai ter-render.
 - **Hierarki Visual 4-Level, Shell Modular & MenuBar**: Dekomposisi `AppShell` menjadi modul terstruktur (`TitleBar` dengan `MenuBar` `File / Edit / View / Tools / Help`, `ActivityBar`, `SidebarContainer` dengan live debounced Ripgrep search `200ms`, `BottomDock` kondisional, `ShellStatusBar` context-aware, `ModalHost`), tangga luminansi 4-level (`--bg-rail` hingga `--el`), serta jangkar visual CodeMirror (gutter border, ikon fold `▾`/`▸`, indent markers, dan bracket-depth coloring).
@@ -79,7 +84,7 @@
 | :---: | :---: |
 | ![Extension Store Dark](docs/screenshots/extension-store-dark.png) | ![Extension Store Light](docs/screenshots/extension-store-light.png) |
 
-| Detail & Pratinjau Ekstensi | Pengaturan (Plugins, LSP & About v0.3.0) |
+| Detail & Pratinjau Ekstensi | Pengaturan (Plugins, LSP & About v0.3.1) |
 | :---: | :---: |
 | ![Extension Detail](docs/screenshots/extension-detail.png) | ![Settings Dark](docs/screenshots/settings-dark.png) |
 

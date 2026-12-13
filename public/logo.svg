@@ -24,7 +24,7 @@
   </defs>
 
   <!-- Outer pearl-light squircle tile matching flint_app_logo_light -->
-  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="url(#flintLightTile)" stroke="#9DA7B8" stroke-width="2" />
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="url(#flintLightTile)" />
 
   <!-- Faceted obsidian flint crystal -->
   <path
@@ -42,13 +42,6 @@
 
   <path d="M26.2 37.8L37.8 26" stroke="#8C532A" stroke-opacity="0.45" stroke-width="0.65" />
   <path d="M32 12.6L29.2 26.6L26.2 37.8" stroke="#596272" stroke-opacity="0.35" stroke-width="0.55" />
-
-  <path
-    d="M32 12.6L24.2 22.5L20.8 40.4L32 51.4L43 38.8L37.8 26L35.4 19.2L32 12.6Z"
-    stroke="#0E1116"
-    stroke-width="1.2"
-    stroke-linejoin="round"
-  />
 
   <path
     d="M37.8 26L35.9 22L38.3 25L42.7 21.8L38.7 26.3L39.8 31L37.5 27.1L30.2 33.2L36.7 26.3L37.8 26Z"

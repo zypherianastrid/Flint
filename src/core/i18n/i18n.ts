@@ -167,6 +167,8 @@ const resources = {
         ready: 'Ready',
         quickActions: 'Quick Actions',
         pressPalette: 'Press Ctrl Shift P for commands',
+        wrapOn: 'Wrap',
+        wrapOff: 'No Wrap',
       },
       modals: {
         cancel: 'Cancel',
@@ -363,6 +365,8 @@ const resources = {
         ready: 'Siap',
         quickActions: 'Aksi Cepat',
         pressPalette: 'Tekan Ctrl Shift P untuk daftar perintah',
+        wrapOn: 'Bungkus',
+        wrapOff: 'Tanpa Bungkus',
       },
       modals: {
         cancel: 'Batal',

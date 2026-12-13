@@ -10,8 +10,8 @@
 }
 
 .titlebar {
-  height: 40px;
-  padding: 0 10px 0 14px;
+  height: 46px;
+  padding: 4px 16px 4px 18px;
   border-bottom: 1px solid var(--bd);
   background: var(--pn);
   display: grid;
@@ -25,7 +25,7 @@
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -69,8 +69,8 @@
 .quickOpenTrigger {
   width: 300px;
   max-width: 36vw;
-  height: 26px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--bd);
   background: var(--rs);
@@ -101,7 +101,7 @@
 .titleRightCluster {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   justify-self: end;
 }
 
@@ -115,7 +115,7 @@
 .windowControls {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .activityRail {

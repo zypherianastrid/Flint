@@ -68,12 +68,14 @@ pub struct ExtHostStatusBarEvent {
     pub visible: bool,
 }
 
+type PendingRequests = Arc<Mutex<HashMap<i64, mpsc::Sender<Result<serde_json::Value, String>>>>>;
+
 pub struct ExtHostSession {
     pub runtime_path: String,
     pub child: Mutex<Child>,
     pub stdin: Mutex<ChildStdin>,
     pub next_req_id: Mutex<i64>,
-    pub pending: Arc<Mutex<HashMap<i64, mpsc::Sender<Result<serde_json::Value, String>>>>>,
+    pub pending: PendingRequests,
     pub activated_ids: Mutex<HashSet<String>>,
     pub registered_commands: Mutex<Vec<String>>,
 }
@@ -93,7 +95,8 @@ fn find_node_binary() -> Option<PathBuf> {
         for cand in &candidates {
             let full = dir.join(cand);
             if full.is_file() {
-                return std::fs::canonicalize(&full).ok().or(Some(full));
+                // Keep resolved PATH entry without canonicalize() to avoid `\\?\` UNC prefixes on Windows.
+                return Some(full);
             }
         }
     }
@@ -227,7 +230,7 @@ where
         .take()
         .ok_or_else(|| AppError::Internal("Missing ext host stdout".into()))?;
 
-    let pending: Arc<Mutex<HashMap<i64, mpsc::Sender<Result<serde_json::Value, String>>>>> =
+    let pending: PendingRequests =
         Arc::new(Mutex::new(HashMap::new()));
     let pending_reader = Arc::clone(&pending);
 

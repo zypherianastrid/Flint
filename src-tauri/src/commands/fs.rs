@@ -1,7 +1,6 @@
 use std::fs::{self, File};
+use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
-
-use memmap2::Mmap;
 use serde::Serialize;
 use specta::Type;
 
@@ -64,10 +63,9 @@ fn read_file_text_inner(path: String, force_text: bool) -> Result<FileReadResult
 
     if size_bytes >= HUGE_FILE_THRESHOLD_BYTES {
         let file = File::open(target)?;
-        // SAFETY: The file is opened read-only for chunked preview mapping.
-        let mmap = unsafe { Mmap::map(&file)? };
-        let end = mmap.len().min(DEFAULT_HUGE_CHUNK_BYTES);
-        let binary = is_binary_bytes(&mmap[..end]);
+        let mut buf = Vec::with_capacity(DEFAULT_HUGE_CHUNK_BYTES);
+        file.take(DEFAULT_HUGE_CHUNK_BYTES as u64).read_to_end(&mut buf)?;
+        let binary = is_binary_bytes(&buf);
         if binary && !force_text {
             return Ok(FileReadResult {
                 path,
@@ -79,7 +77,7 @@ fn read_file_text_inner(path: String, force_text: bool) -> Result<FileReadResult
                 is_binary: true,
             });
         }
-        let (decoded, encoding) = detect_and_decode(&mmap[..end])?;
+        let (decoded, encoding) = detect_and_decode(&buf)?;
         let eol = detect_eol(&decoded);
         return Ok(FileReadResult {
             path,
@@ -147,18 +145,19 @@ pub fn read_huge_file_chunk(
             "Cannot read directory chunk: {path}"
         )));
     }
-    let file = File::open(target)?;
-    // SAFETY: Read-only memory mapping for bounded chunk inspection.
-    let mmap = unsafe { Mmap::map(&file)? };
-    let total_bytes = mmap.len() as u64;
-    let start = (offset.max(0.0) as usize).min(mmap.len());
-    let len = (max_bytes as usize).clamp(1024, 2 * 1024 * 1024);
-    let end = start.saturating_add(len).min(mmap.len());
-    let (decoded, _) = detect_and_decode(&mmap[start..end])?;
+    let mut file = File::open(target)?;
+    let total_bytes = file.metadata()?.len();
+    let start = (offset.max(0.0) as u64).min(total_bytes);
+    let len = (max_bytes as u64).clamp(1024, 2 * 1024 * 1024);
+    file.seek(SeekFrom::Start(start))?;
+    let mut buf = Vec::new();
+    file.take(len).read_to_end(&mut buf)?;
+    let bytes_read = buf.len() as u64;
+    let (decoded, _) = detect_and_decode(&buf)?;
     Ok(HugeChunkResult {
         content: normalize_to_lf(&decoded),
-        offset: start as u64,
-        bytes_read: (end - start) as u64,
+        offset: start,
+        bytes_read,
         total_bytes,
     })
 }
@@ -216,16 +215,16 @@ pub fn read_file_bytes(
             "Cannot read directory bytes: {path}"
         )));
     }
-    let file = File::open(target)?;
-    // SAFETY: Read-only memory mapping for bounded hex chunk inspection.
-    let mmap = unsafe { Mmap::map(&file)? };
-    let total_bytes = mmap.len() as u64;
-    let start = (offset.max(0.0) as usize).min(mmap.len());
-    let len = (max_bytes as usize).clamp(256, 512 * 1024);
-    let end = start.saturating_add(len).min(mmap.len());
+    let mut file = File::open(target)?;
+    let total_bytes = file.metadata()?.len();
+    let start = (offset.max(0.0) as u64).min(total_bytes);
+    let len = (max_bytes as u64).clamp(256, 512 * 1024);
+    file.seek(SeekFrom::Start(start))?;
+    let mut buf = Vec::new();
+    file.take(len).read_to_end(&mut buf)?;
     Ok(BinaryChunkResult {
-        bytes: mmap[start..end].to_vec(),
-        offset: start as u64,
+        bytes: buf,
+        offset: start,
         total_bytes,
     })
 }

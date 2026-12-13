@@ -370,6 +370,13 @@
     white-space: nowrap !important;
   }
 
+  /* Prevent desynchronized white/dark flashes across transitioning controls during theme switch */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+
   /* OverlayScrollbars theme sync */
   .os-theme-flint {
     --os-size: 8px;

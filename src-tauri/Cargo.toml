@@ -1,6 +1,6 @@
 [package]
 name = "flint"
-version = "0.3.0"
+version = "0.3.1"
 description = "A modern, minimalist desktop text and code editor"
 authors = ["Flint"]
 edition = "2021"
@@ -13,7 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "=2.8.0", features = [] }
 
 [dependencies]
-tauri = { version = "=2.13.0", features = ["devtools"] }
+tauri = { version = "=2.13.0", features = [] }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
 tokio = { version = "=1.54.1", features = ["full"] }
@@ -58,6 +58,10 @@ tauri-plugin-os = "=2.4.0"
 tauri-plugin-clipboard-manager = "=2.5.0"
 tauri-plugin-process = "=2.4.0"
 tauri-plugin-opener = "=2.7.3"
+
+[features]
+default = []
+devtools = ["tauri/devtools"]
 
 [lints.cargo]
 unused_dependencies = "allow"

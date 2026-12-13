@@ -65,28 +65,13 @@ export function BrandLogo({
       </defs>
 
       <rect
-        x="2.5"
-        y="2.5"
-        width="59"
-        height="59"
-        rx="14"
+        x="0"
+        y="0"
+        width="64"
+        height="64"
+        rx="15"
         fill={`url(#${tileId})`}
-        stroke={isDark ? '#5A6578' : '#9DA7B8'}
-        strokeWidth={isDark ? 1.6 : 2}
       />
-      {isDark && (
-        <rect
-          x="5.5"
-          y="5.5"
-          width="53"
-          height="53"
-          rx="11.5"
-          fill="none"
-          stroke="#758298"
-          strokeOpacity="0.45"
-          strokeWidth="0.9"
-        />
-      )}
 
       <path
         d="M32 12.6L24.2 22.5L20.8 40.4L32 51.4L43 38.8L37.8 26L35.4 19.2L32 12.6Z"
@@ -112,13 +97,6 @@ export function BrandLogo({
         stroke={isDark ? '#8C99AE' : '#596272'}
         strokeOpacity={isDark ? 0.58 : 0.35}
         strokeWidth={isDark ? 0.75 : 0.55}
-      />
-
-      <path
-        d="M32 12.6L24.2 22.5L20.8 40.4L32 51.4L43 38.8L37.8 26L35.4 19.2L32 12.6Z"
-        stroke={isDark ? '#0B0D12' : '#0E1116'}
-        strokeWidth={isDark ? 1.2 : 1.2}
-        strokeLinejoin="round"
       />
 
       <path

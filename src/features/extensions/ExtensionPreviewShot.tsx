@@ -41,11 +41,20 @@ export function resolvePreviewKind(summary: VscodeExtensionSummary): ExtensionPr
   if (hay.includes('git') || hay.includes('scm') || hay.includes('blame') || hay.includes('diff')) {
     return 'git';
   }
-  if (hay.includes('prettier') || hay.includes('format') || hay.includes('lint')) {
+  if (/\b(prettier|formatter|formatters|format)\b/.test(hay)) {
     return 'formatter';
   }
-  if (hay.includes('rust') || hay.includes('python') || hay.includes('language') || hay.includes('analyzer') || hay.includes('lsp')) {
+  if (
+    hay.includes('rust') ||
+    hay.includes('python') ||
+    hay.includes('language') ||
+    hay.includes('analyzer') ||
+    /\blsp\b/.test(hay)
+  ) {
     return 'lsp';
+  }
+  if (/\b(eslint|linter|linters|lint)\b/.test(hay)) {
+    return 'formatter';
   }
   return 'worker';
 }

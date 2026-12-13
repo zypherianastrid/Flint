@@ -82,6 +82,8 @@ pub struct LspTextEdit {
     pub new_text: String,
 }
 
+type PendingRequests = Arc<Mutex<HashMap<i64, mpsc::Sender<Result<serde_json::Value, String>>>>>;
+
 pub struct LspProcessSession {
     pub language_id: String,
     pub server_name: String,
@@ -89,7 +91,7 @@ pub struct LspProcessSession {
     pub child: Mutex<Child>,
     pub stdin: Mutex<ChildStdin>,
     pub next_req_id: Mutex<i64>,
-    pub pending: Arc<Mutex<HashMap<i64, mpsc::Sender<Result<serde_json::Value, String>>>>>,
+    pub pending: PendingRequests,
 }
 
 /// Converts a local filesystem path to a `file://` URI suitable for LSP servers.
@@ -218,6 +220,21 @@ fn normalize_lsp_language(language_id: &str) -> &str {
     }
 }
 
+fn is_allowed_lsp_override(override_path: &Path, allowed_bins: &[&str]) -> bool {
+    let Some(file_name) = override_path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    let lower = file_name.to_ascii_lowercase();
+    let stem = lower
+        .strip_suffix(".exe")
+        .or_else(|| lower.strip_suffix(".cmd"))
+        .or_else(|| lower.strip_suffix(".bat"))
+        .unwrap_or(&lower);
+    allowed_bins
+        .iter()
+        .any(|allowed| stem == allowed.to_ascii_lowercase())
+}
+
 fn find_binary_in_path(bin_name: &str) -> Option<PathBuf> {
     let path_var = std::env::var_os("PATH")?;
     let cwd = std::env::current_dir().ok();
@@ -240,7 +257,9 @@ fn find_binary_in_path(bin_name: &str) -> Option<PathBuf> {
         for cand in &candidates {
             let full = dir.join(cand);
             if full.is_file() {
-                return std::fs::canonicalize(&full).ok().or(Some(full));
+                // Keep PATH entry as-is (do not canonicalize) so Windows rustup proxies
+                // like `rust-analyzer.exe` preserve argv[0] and avoid `\\?\` UNC prefixes.
+                return Some(full);
             }
         }
     }
@@ -516,13 +535,22 @@ pub async fn lsp_start(
 
     let (bin_path, args, source_tag) = if let Some(cmd_str) = command_override.as_deref().filter(|s| !s.trim().is_empty()) {
         let trimmed = cmd_str.trim();
+        if trimmed.contains('\0') {
+            return Err(AppError::InvalidPath("Invalid NUL byte in LSP command override".to_string()));
+        }
         let override_path = PathBuf::from(trimmed);
         if !override_path.is_absolute() || !override_path.is_file() {
             return Err(AppError::InvalidPath(format!(
                 "LSP command override must be an existing absolute executable path: {trimmed}"
             )));
         }
-        (std::fs::canonicalize(&override_path).unwrap_or(override_path), spec.args.to_vec(), "override")
+        if !is_allowed_lsp_override(&override_path, spec.binaries) {
+            return Err(AppError::InvalidPath(format!(
+                "Disallowed LSP executable override `{trimmed}`; expected one of: {}",
+                spec.binaries.join(", ")
+            )));
+        }
+        (override_path, spec.args.to_vec(), "override")
     } else if let Some((p, src)) = resolve_server_command(&app, spec) {
         (p, spec.args.to_vec(), src)
     } else {
@@ -559,7 +587,7 @@ pub async fn lsp_start(
         .take()
         .ok_or_else(|| AppError::Internal("Failed taking LSP stdout".into()))?;
 
-    let pending: Arc<Mutex<HashMap<i64, mpsc::Sender<Result<serde_json::Value, String>>>>> =
+    let pending: PendingRequests =
         Arc::new(Mutex::new(HashMap::new()));
     let pending_reader = Arc::clone(&pending);
     let app_handle = app.clone();

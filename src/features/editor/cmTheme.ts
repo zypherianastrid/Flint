@@ -52,22 +52,25 @@ export function buildFlintCmTheme(fontSizePx: number, isDark: boolean): Extensio
         backgroundColor: 'var(--bg-lowest)',
         color: 'var(--tx-gutter)',
         borderRight: '1px solid var(--bd)',
-        paddingLeft: '6px',
+        paddingLeft: '4px',
+        paddingRight: '2px',
         userSelect: 'none',
       },
       '.cm-lineNumbers .cm-gutterElement': {
-        minWidth: '42px',
-        paddingRight: '12px',
+        minWidth: '34px',
+        paddingRight: '8px',
         textAlign: 'right',
         fontVariantNumeric: 'tabular-nums',
       },
       '.cm-activeLineGutter': {
         backgroundColor: 'var(--line-active)',
         color: 'var(--tx-strong)',
+      },
+      '.cm-lineNumbers .cm-activeLineGutter': {
         boxShadow: 'inset 2px 0 0 var(--ac)',
       },
       '.cm-foldGutter .cm-gutterElement': {
-        width: '16px',
+        width: '14px',
         color: 'var(--tx-dim)',
         cursor: 'pointer',
         display: 'flex',
@@ -85,8 +88,21 @@ export function buildFlintCmTheme(fontSizePx: number, isDark: boolean): Extensio
       '.cm-bracket-depth-1': { color: 'var(--syn-k)' },
       '.cm-bracket-depth-2': { color: 'var(--syn-f)' },
       '.cm-bookmark-gutter': {
-        width: '14px',
+        width: '12px',
         cursor: 'pointer',
+      },
+      '.cm-bookmark-gutter:not(:has(span))': {
+        width: '0px',
+        minWidth: '0px',
+        padding: '0',
+      },
+      '.cm-gutter-lint': {
+        width: '16px',
+      },
+      '.cm-gutter-lint:not(:has(.cm-lint-marker))': {
+        width: '0px',
+        minWidth: '0px',
+        padding: '0',
       },
       '.cm-matchingBracket': {
         backgroundColor: 'var(--hv)',

@@ -14,6 +14,19 @@ use crate::error::AppError;
 const MAX_VSIX_BYTES: usize = 25 * 1024 * 1024;
 const OPEN_VSX_BASE: &str = "https://open-vsx.org/api";
 
+/// Validates that a VSIX download URL uses HTTPS and targets Open VSX infrastructure only.
+fn is_trusted_vsix_url(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://") else {
+        return false;
+    };
+    let authority = rest.split(&['/', '?', '#'][..]).next().unwrap_or("");
+    if authority.is_empty() || authority.contains('@') {
+        return false;
+    }
+    let host = authority.split(':').next().unwrap_or("").to_ascii_lowercase();
+    host == "open-vsx.org" || host.ends_with(".open-vsx.org")
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq)]
 pub struct VscodeExtensionSummary {
     pub id: String,
@@ -320,7 +333,7 @@ fn normalize_hex(raw: Option<&str>) -> Option<String> {
         return Some(format!("#{}", hex.to_uppercase()));
     }
     if hex.len() == 8 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Some(format!("#{}", &hex[..6].to_uppercase()));
+        return Some(format!("#{}", hex[..6].to_uppercase()));
     }
     None
 }
@@ -955,8 +968,15 @@ pub async fn install_vscode_extension(
     let ext_name = validate_segment(&name, "name")?;
     let client = http_client()?;
 
-    let resolved_url = match download_url.filter(|u| u.starts_with("https://")) {
-        Some(u) => u,
+    let resolved_url = match download_url.filter(|u| !u.trim().is_empty()) {
+        Some(u) => {
+            if !is_trusted_vsix_url(&u) {
+                return Err(AppError::InvalidPath(
+                    "Untrusted VSIX download URL; only https://open-vsx.org hosts are permitted".to_string(),
+                ));
+            }
+            u
+        }
         None => {
             let meta_url = if let Some(v) = version.as_deref().filter(|v| !v.is_empty()) {
                 format!("{OPEN_VSX_BASE}/{ns}/{ext_name}/{v}")
@@ -973,11 +993,17 @@ pub async fn install_vscode_extension(
                 .await
                 .map_err(|e| AppError::Io(format!("Failed reading extension metadata: {e}")))?;
             let item: OpenVsxExtensionItem = serde_json::from_str(&meta_text)?;
-            to_summary(&item).download_url
+            let url = to_summary(&item).download_url;
+            if !is_trusted_vsix_url(&url) {
+                return Err(AppError::InvalidPath(
+                    "Resolved VSIX download URL points outside trusted Open VSX hosts".to_string(),
+                ));
+            }
+            url
         }
     };
 
-    let vsix_resp = client
+    let mut vsix_resp = client
         .get(&resolved_url)
         .send()
         .await
@@ -985,13 +1011,25 @@ pub async fn install_vscode_extension(
     if !vsix_resp.status().is_success() {
         return Err(AppError::Io(format!("VSIX download returned HTTP {}", vsix_resp.status())));
     }
-    let bytes = vsix_resp
-        .bytes()
+    if let Some(len) = vsix_resp.content_length() {
+        if len > MAX_VSIX_BYTES as u64 {
+            return Err(AppError::InvalidPath("VSIX package exceeds 25 MB limit".to_string()));
+        }
+    }
+    let mut vsix_bytes: Vec<u8> = Vec::new();
+    while let Some(chunk) = vsix_resp
+        .chunk()
         .await
-        .map_err(|e| AppError::Io(format!("Failed reading VSIX stream: {e}")))?;
+        .map_err(|e| AppError::Io(format!("Failed reading VSIX stream: {e}")))?
+    {
+        if vsix_bytes.len().saturating_add(chunk.len()) > MAX_VSIX_BYTES {
+            return Err(AppError::InvalidPath("VSIX package exceeds 25 MB limit".to_string()));
+        }
+        vsix_bytes.extend_from_slice(&chunk);
+    }
 
     let target_dir = extensions_root(&app)?.join(format!("{ns}.{ext_name}"));
-    extract_vsix_to_dir(bytes.to_vec(), &ns, &ext_name, &target_dir)
+    extract_vsix_to_dir(vsix_bytes, &ns, &ext_name, &target_dir)
 }
 
 /// Lists all locally installed Flint & VS Code `.vsix` extensions.

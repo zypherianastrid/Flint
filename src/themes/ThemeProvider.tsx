@@ -115,6 +115,17 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = document.documentElement;
+    const prevTheme = root.getAttribute('data-theme');
+    let raf1 = 0;
+    let raf2 = 0;
+    if (prevTheme && prevTheme !== resolvedTheme) {
+      root.classList.add('theme-switching');
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          root.classList.remove('theme-switching');
+        });
+      });
+    }
     root.setAttribute('data-theme', resolvedTheme);
     root.style.setProperty('--ac', accent);
     const [r, g, b] = hexToRgbTuple(accent);
@@ -151,6 +162,11 @@ export function ThemeProvider({
       if (val) root.style.setProperty(key, val);
       else root.style.removeProperty(key);
     }
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      root.classList.remove('theme-switching');
+    };
   }, [resolvedTheme, accent, animationSpeed, reduceAnimations, extensionTheme]);
 
   const handleSetTheme = useCallback((next: ThemeId) => {

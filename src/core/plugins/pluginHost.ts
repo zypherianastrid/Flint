@@ -123,7 +123,29 @@ export async function executeExtensionWorker(
 
   const sandboxScript = `
     'use strict';
-    // [OPTIMASI-#3] Shadow network, storage, and channel APIs inside plugin worker scope.
+    // [AUDIT-FIX-P0] Lock down network, storage, worker, and channel APIs directly on globalThis/self.
+    for (const api of [
+      'fetch',
+      'XMLHttpRequest',
+      'WebSocket',
+      'importScripts',
+      'indexedDB',
+      'caches',
+      'BroadcastChannel',
+      'EventSource',
+      'Worker',
+      'SharedWorker',
+    ]) {
+      try {
+        Object.defineProperty(globalThis, api, {
+          value: undefined,
+          writable: false,
+          configurable: false,
+        });
+      } catch {
+        try { globalThis[api] = undefined; } catch {}
+      }
+    }
     const fetch = undefined;
     const XMLHttpRequest = undefined;
     const WebSocket = undefined;

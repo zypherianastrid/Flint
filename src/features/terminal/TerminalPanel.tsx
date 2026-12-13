@@ -29,6 +29,10 @@ export function TerminalPanel({
   const { resolvedTheme, accent } = useTheme();
   const hostRef = useRef<HTMLDivElement>(null);
   const ptyRef = useRef<PtyHandle | null>(null);
+  const termRef = useRef<Terminal | null>(null);
+  const fitRef = useRef<FitAddon | null>(null);
+  const initialThemeRef = useRef({ resolvedTheme, accent, fontSize });
+  initialThemeRef.current = { resolvedTheme, accent, fontSize };
   const [activeShell, setActiveShell] = useState(shell || 'powershell.exe');
   const [status, setStatus] = useState<TerminalStatus>('connecting');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -50,21 +54,37 @@ export function TerminalPanel({
     setErrorMsg(null);
 
     try {
+      const initStyle = initialThemeRef.current;
       term = new Terminal({
         fontFamily: 'IBM Plex Mono, JetBrains Mono, monospace',
-        fontSize,
+        fontSize: initStyle.fontSize,
         cursorBlink: true,
         theme: {
-          background: resolvedTheme === 'light' ? '#FBFBFB' : resolvedTheme === 'amoled' ? '#000000' : '#18181B',
-          foreground: resolvedTheme === 'light' ? '#171717' : '#EDEDED',
-          cursor: accent,
+          background:
+            initStyle.resolvedTheme === 'light'
+              ? '#FBFBFB'
+              : initStyle.resolvedTheme === 'amoled'
+                ? '#000000'
+                : '#18181B',
+          foreground: initStyle.resolvedTheme === 'light' ? '#171717' : '#EDEDED',
+          cursor: initStyle.accent,
         },
       });
       fit = new FitAddon();
       term.loadAddon(fit);
       term.open(host);
+      termRef.current = term;
+      fitRef.current = fit;
       try {
-        term.loadAddon(new WebglAddon());
+        const webgl = new WebglAddon();
+        webgl.onContextLoss(() => {
+          try {
+            webgl.dispose();
+          } catch {
+            // Ignore disposal error on lost GPU context
+          }
+        });
+        term.loadAddon(webgl);
       } catch {
         // Software / headless renderers fallback cleanly to DOM renderer
       }
@@ -121,6 +141,8 @@ export function TerminalPanel({
         ro?.disconnect();
         void ptyRef.current?.kill();
         ptyRef.current = null;
+        termRef.current = null;
+        fitRef.current = null;
         term?.dispose();
       };
     } catch (err) {
@@ -133,7 +155,25 @@ export function TerminalPanel({
         disposed = true;
       };
     }
-  }, [activeShell, cwd, fontSize, resolvedTheme, accent, retryNonce]);
+  }, [activeShell, cwd, retryNonce]);
+
+  // Update terminal theme and font size live without killing the running PTY shell
+  useEffect(() => {
+    const term = termRef.current;
+    if (!term) return;
+    term.options.fontSize = fontSize;
+    term.options.theme = {
+      background: resolvedTheme === 'light' ? '#FBFBFB' : resolvedTheme === 'amoled' ? '#000000' : '#18181B',
+      foreground: resolvedTheme === 'light' ? '#171717' : '#EDEDED',
+      cursor: accent,
+    };
+    try {
+      fitRef.current?.fit();
+      void ptyRef.current?.resize(term.cols, term.rows);
+    } catch {
+      // Ignore resize error when panel is hidden
+    }
+  }, [resolvedTheme, accent, fontSize]);
 
   const handleReconnect = () => {
     setRetryNonce((n) => n + 1);

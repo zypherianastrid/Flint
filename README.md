@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.3.0-D97706?style=flat-square" alt="Version v0.3.0" /></a>
+    <a href="https://github.com/zypherianastrid/Flint/releases"><img src="https://img.shields.io/badge/Version-v0.3.1-D97706?style=flat-square" alt="Version v0.3.1" /></a>
     <img src="https://img.shields.io/badge/Tauri-v2-24C8D8?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
     <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -21,13 +21,18 @@
   </p>
 </div>
 
-**Flint** (`v0.3.0`) is a fast, calm, minimalist desktop text and code editor built with **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, and **Rust**. Designed around a Graphite & Ember interface with single-color icons and IBM Plex typography, Flint combines the responsiveness of a lightweight native editor with Open VSX extensions, a native Rust LSP client, and a no-Electron Node.js sidecar extension host.
+**Flint** (`v0.3.1`) is a fast, calm, minimalist desktop text and code editor built with **Tauri v2**, **React 18**, **TypeScript**, **CodeMirror 6**, and **Rust**. Designed around a Graphite & Ember interface with single-color icons and IBM Plex typography, Flint combines the responsiveness of a lightweight native editor with Open VSX extensions, a native Rust LSP client, and a no-Electron Node.js sidecar extension host.
 
-> **Download Windows 64-bit Installer:** Grab `Flint-x64-setup.exe` (`v0.3.0`) from the [Releases](https://github.com/zypherianastrid/Flint/releases) page.
+> **Download Windows 64-bit Installer:** Grab `Flint-x64-setup.exe` (`v0.3.1`) from the [Releases](https://github.com/zypherianastrid/Flint/releases) page.
 
 ---
 
-## What's New in v0.3.0
+## What's New in v0.3.1
+
+- **Borderless Flint Icon & Logo**: Removed the outer stroke/border width from the Flint crystal mark across `BrandLogo`, `WelcomeView`, `public/logo.svg`, `src-tauri/icons/logo.svg`, and all regenerated desktop application icons (`icon.ico`, `icon.icns`, PNGs).
+- **Version & Settings Sync**: Updated application metadata and Settings (`About` tab and sidebar footer) to `v0.3.1`.
+
+### Previously in v0.3.0
 
 - **Binary Guard, Atomic Saves & Security Hardening**: Automatic magic-byte/NUL binary detection (`BinaryInterstitial` with **Open in Hex Inspector** / **Open Anyway as Text**), `10 MB` Huge-File read-only threshold, Workspace Trust prompt before Node Extension Host activation, unique temp-file atomic writes (`sync_all` + `rename`), shell/LSP/Node `PATH` hardening, VSIX symlink & zip-bomb guards, DOMPurify + `<iframe sandbox="">` Markdown isolation, hardened CSP, and post-paint window reveal.
 - **4-Level Elevation, Modular Shell & MenuBar**: Decomposed `AppShell` into cohesive components (`TitleBar` with `File / Edit / View / Tools / Help` `MenuBar`, `ActivityBar`, `SidebarContainer` with 200ms debounced Ripgrep search, conditional `BottomDock`, context-aware `ShellStatusBar`, `ModalHost`), calibrated 4-level luminance tokens (`--bg-rail` to `--el`), and CodeMirror gutter/fold/indentation/bracket-depth anchors.
@@ -79,7 +84,7 @@
 | :---: | :---: |
 | ![Extension Store Dark](docs/screenshots/extension-store-dark.png) | ![Extension Store Light](docs/screenshots/extension-store-light.png) |
 
-| Extension Detail & Preview | Settings (Plugins, LSP & About v0.3.0) |
+| Extension Detail & Preview | Settings (Plugins, LSP & About v0.3.1) |
 | :---: | :---: |
 | ![Extension Detail](docs/screenshots/extension-detail.png) | ![Settings Dark](docs/screenshots/settings-dark.png) |
 

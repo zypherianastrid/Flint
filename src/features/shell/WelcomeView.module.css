@@ -29,7 +29,6 @@
   height: 48px;
   border-radius: var(--r-lg);
   background: var(--pn);
-  border: 1px solid var(--bd);
   display: flex;
   align-items: center;
   justify-content: center;

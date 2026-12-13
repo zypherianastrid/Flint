@@ -12,7 +12,7 @@ def main() -> None:
     html = f"""<!doctype html>
 <html>
   <body style="margin:0;padding:0;width:1024px;height:1024px;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden;">
-    <div style="width:1024px;height:1024px;">{svg_markup.replace('width="64"', 'width="1024"').replace('height="64"', 'height="1024"')}</div>
+    <div style="width:1024px;height:1024px;">{svg_markup.replace('width="64" height="64"', 'width="1024" height="1024"', 1)}</div>
   </body>
 </html>"""
     with sync_playwright() as p:
